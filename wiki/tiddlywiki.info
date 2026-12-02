@@ -10,7 +10,8 @@
     "nikorion/scroll-layout",
     "nikorion/math",
     "nikorion/font-manager",
-    "nikorion/detect-language"
+    "nikorion/detect-language",
+    "nikorion/dev-lingo"
   ],
   "themes": [
     "tiddlywiki/vanilla"

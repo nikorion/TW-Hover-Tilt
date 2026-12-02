@@ -11,7 +11,7 @@ $:/state/plugins/nikorion/hover-tilt/playground/<attr> state tiddler, read
 back directly by the <$HoverTilt> preview below, so it updates live. An empty
 state (control untouched / reset) yields an empty attribute, which the widget
 treats as unset — falling back to the global setting, then hover-tilt's own
-default. Strings: the page's own via detect-language-lingo (dev-wiki i18n,
+default. Strings: the page's own via dev-lingo (dev-wiki i18n,
 wiki/tiddlers/language/<lang>/playground.multids); the attribute labels and the
 reset tooltip are the plugin's (hover-tilt-lingo), shipped for its settings tab.
 NOTE: procedures do NOT substitute $param$ (that is \define-only);
@@ -54,13 +54,13 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 .nk-demo-img { width: 180px; height: auto; display: block; border-radius: inherit; }
 </style>
 
-! `$HoverTilt` <<detect-language-lingo-text "Playground/Heading">>
+! `$HoverTilt` <<dev-lingo-text "Playground/Heading">>
 
-<<detect-language-lingo "Playground/Intro/State">>
+<<dev-lingo "Playground/Intro/State">>
 
-<<detect-language-lingo "Playground/Intro/Body">>
+<<dev-lingo "Playground/Intro/Body">>
 
-!! <<detect-language-lingo-text "Playground/Section/Preview">>
+!! <<dev-lingo-text "Playground/Section/Preview">>
 
 <div class="nk-preview">
 
@@ -82,19 +82,19 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 >
 
 <div class="nk-demo-card">
-<p class="nk-demo-card-title"><<detect-language-lingo-text "Playground/DemoCard">></p>
+<p class="nk-demo-card-title"><<dev-lingo-text "Playground/DemoCard">></p>
 </div>
 
 </$HoverTilt>
 
 </div>
 
-!! <<detect-language-lingo-text "Playground/Section/Controls">>
+!! <<dev-lingo-text "Playground/Section/Controls">>
 
 <div class="nk-playground">
 
 <table>
-<tr><th><<detect-language-lingo-text "Playground/Col/Attribute">></th><th><<detect-language-lingo-text "Playground/Col/Value">></th><th></th></tr>
+<tr><th><<dev-lingo-text "Playground/Col/Attribute">></th><th><<dev-lingo-text "Playground/Col/Value">></th><th></th></tr>
 
 <<rangeRow "tiltFactor" "0" "3" "0.1" "1.2">>
 <<rangeRow "tiltFactorY" "0" "3" "0.1" "1.2">>
@@ -149,20 +149,20 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 
 </div>
 
-!! <<detect-language-lingo-text "Playground/Section/ImageExample">>
+!! <<dev-lingo-text "Playground/Section/ImageExample">>
 
-<<detect-language-lingo "Playground/Intro/Image">>
+<<dev-lingo "Playground/Intro/Image">>
 
 <div class="nk-preview">
 
 <$HoverTilt shadow="yes" borderRadius="4.55% / 3.5%">
-<img class="nk-demo-img" src="https://hover-tilt.simey.me/pokemon/sv3-5_en_035_std.webp" alt=<<detect-language-lingo-text "Playground/ImageAlt">> loading="lazy"/>
+<img class="nk-demo-img" src="https://hover-tilt.simey.me/pokemon/sv3-5_en_035_std.webp" alt=<<dev-lingo-text "Playground/ImageAlt">> loading="lazy"/>
 </$HoverTilt>
 
 </div>
 
-<<detect-language-lingo "Playground/Intro/ImageRadius">>
+<<dev-lingo "Playground/Intro/ImageRadius">>
 
-<<detect-language-lingo "Playground/Intro/ImageRadius/Example">>
+<<dev-lingo "Playground/Intro/ImageRadius/Example">>
 
-<<detect-language-lingo "Playground/Intro/ImageRadius/Inherit">>
+<<dev-lingo "Playground/Intro/ImageRadius/Inherit">>
