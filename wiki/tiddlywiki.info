@@ -1,8 +1,6 @@
 {
   "description": "TW-Hover-Tilt development wiki",
   "plugins": [
-    "tiddlywiki/filesystem",
-    "tiddlywiki/tiddlyweb",
     "nikorion/hover-tilt",
     "tiddlywiki/highlight",
     "tiddlywiki/katex",
