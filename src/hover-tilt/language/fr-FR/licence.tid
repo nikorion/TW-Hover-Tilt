@@ -17,7 +17,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 !! Composants tiers
 
-`modules/hover-tilt.min.js` embarque tel quel le Web Component prébuilt de hover-tilt (en-tête de module TiddlyWiki ajouté, unique instruction `export` finale retirée — voir le README du projet) : aucune dépendance d'exécution distincte n'est chargée au runtime du wiki. Il contient en interne une copie compilée du runtime Svelte.
+`modules/hover-tilt.min.js` embarque tel quel le Web Component prébuilt de hover-tilt (en-tête de module TiddlyWiki ajouté, unique instruction `export` finale retirée — voir le README du projet) : aucune dépendance d’exécution distincte n’est chargée au runtime du wiki. Il contient en interne une copie compilée du runtime Svelte.
 
 !!! hover-tilt
 
@@ -25,9 +25,9 @@ Distribué sous Mozilla Public License 2.0 (MPL-2.0).
 
 Copyright (©) 2025 Simon Goellner <simey.me@gmail.com>
 
-Source : https://hover-tilt.simey.me — https://github.com/simeydotme/hover-tilt
+Source : https://hover-tilt.simey.me — https://github.com/simeydotme/hover-tilt
 
-La notice de licence MPL-2.0 est conservée intacte en tête de `modules/hover-tilt.min.js`, comme la licence l'exige.
+La notice de licence MPL-2.0 est conservée intacte en tête de `modules/hover-tilt.min.js`, comme la licence l’exige.
 
 !!! Svelte
 
@@ -35,4 +35,4 @@ Distribué sous licence MIT. Empaqueté en interne par le build de hover-tilt �
 
 Copyright (©) 2016-2025 the Svelte contributors
 
-Source : https://github.com/sveltejs/svelte
+Source : https://github.com/sveltejs/svelte
