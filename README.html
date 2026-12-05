@@ -7,16 +7,16 @@
 <meta name="theme-color" content="#14151f">
 <title>TW-Hover-Tilt</title>
 <meta name="description" content="A TiddlyWiki widget wrapping hover-tilt&#39;s Web Component for a 3D tilt/glare pointer effect on any content.">
-<meta name="generator" content="readme-html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23b8a4ff'/%3E%3Cstop offset='.55' stop-color='%236fd3f2'/%3E%3Cstop offset='1' stop-color='%23ff9fcf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%2314151f'/%3E%3Cpath d='M9 8h9a5 5 0 0 1 0 10h-4l6 6' fill='none' stroke='url(%23g)' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9 8v16' stroke='url(%23g)' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
-<noscript><style>.lang-page[hidden]{display:block}</style></noscript>
+<meta name="generator" content="markdown-html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23b8a4ff'/%3E%3Cstop%20offset='.55'%20stop-color='%236fd3f2'/%3E%3Cstop%20offset='1'%20stop-color='%23ff9fcf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%2314151f'/%3E%3Cpath%20d='M9%208h9a5%205%200%200%201%200%2010h-4l6%206'%20fill='none'%20stroke='url(%23g)'%20stroke-width='3.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M9%208v16'%20stroke='url(%23g)'%20stroke-width='3.2'%20stroke-linecap='round'/%3E%3C/svg%3E">
+<noscript><style>.lang-page[hidden],.lang-page main[hidden]{display:block}.lang-page .langues{display:none}</style></noscript>
 <style>
 @layer reset, base, mise-en-page, composants, code, utilitaires;
 
 /* ---------- Jetons de design ----------
-   Deux mesures sur --fond (#14151f) : WCAG 2 (ratio) et APCA (Lc, WCAG 3 en projet).
+   Deux mesures sur --fond (#14151f) : WCAG 2 (ratio) et APCA (Lc, candidat pour WCAG 3).
    Texte 11,6:1 / Lc 76 (doux, sans blanc pur, comme le chapô) ; titres Lc 97 ; chapô Lc 76 ;
-   liens, survol, code en ligne Lc 74 (minimum APCA pour 18,5 px en graisse 400) ;
+   liens, survol, code en ligne Lc 74 (suffisant pour 19 px en graisse 400) ;
    atténué Lc 70 (sommaire, étiquettes) ; commentaires de code Lc 60. */
 :root {
   color-scheme: dark;
@@ -31,7 +31,7 @@
   --texte-fort: #eef0f8;
   --texte-attenue: #c0c4d3;
 
-  --violet: #b8a4ff;
+  --violet: #bdaaff; /* >= 7:1 sur toutes les surfaces (surface-2 : 7,27), critère AAA 1.4.6 */
   --cyan: #6fd3f2;
   --rose: #ff9fcf;
   --ambre: #ffc778;
@@ -50,11 +50,16 @@
   --police-code: "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
 
   --mesure: 33.3em; /* en em : suit la taille du texte ; <= 80 caractères sur les lignes les plus denses (WCAG 1.4.8 AAA, mesuré) */
+  --mesure-large: 54em; /* tableaux et blocs de code : plus large que le texte courant (ne s'applique qu'à eux, jamais au texte) */
+  --sommaire-largeur: 18rem; /* même largeur masquable (panneau superposé) ou non (posé en marge) */
   --rayon: 0.75rem;
   --rayon-petit: 0.4rem;
   --marge: clamp(1rem, 4vw, 2.5rem);
   --haut-fixe: 1.5rem;
 }
+/* Hors couche, comme les jetons : bouton Sommaire fixe en haut à gauche (bas à ≈ 3,75 rem) tant qu'il est
+   visible ; l'élément focalisé ne doit pas passer dessous (WCAG 2.4.11 et 2.4.12). */
+@media (max-width: 84.99rem) { :root[data-sommaire-js] { --haut-fixe: 4.5rem; } }
 
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
@@ -79,7 +84,7 @@
     background: var(--fond);
     color: var(--texte);
     font-family: var(--police);
-    font-size: clamp(1rem, 0.92rem + 0.3vw, 1.1563rem);
+    font-size: 1.1875rem; /* 19 px à toute largeur, mobile compris (décision 2026-10-21, comme GOV.UK) */
     line-height: 1.72;
     font-kerning: normal;
     font-optical-sizing: auto;
@@ -98,24 +103,25 @@
   a:hover { color: var(--lien-survol); text-decoration-color: currentColor; }
   @media (prefers-reduced-motion: no-preference) {
     /* Entrée rapide, sortie lente : le rose s'efface en douceur */
-    a { transition: color 0.6s ease, text-decoration-color 0.6s ease; }
-    a:hover { transition-duration: 0.15s; }
-    .ancre { transition: opacity 0.45s ease, color 0.3s ease; }
-    :is(h2, h3, h4, h5, h6):hover .ancre, .ancre:focus-visible { transition-duration: 0.9s, 0.3s; }
+    /* Durées (NN/g, Material) : entrée un peu plus longue que la sortie, 400 ms au plus. */
+    a { transition: color 0.15s ease, text-decoration-color 0.15s ease; }
+    a:hover { transition-duration: 0.2s; }
+    .ancre { transition: opacity 0.2s ease, color 0.2s ease; }
+    :is(h2, h3, h4, h5, h6):hover .ancre, .ancre:focus-visible { transition-duration: 0.3s, 0.2s; }
   }
 }
 
 @layer mise-en-page {
+  /* Une seule colonne centrée, toujours (en-tête, corps, pied identiques) : le sommaire n'est plus
+     une colonne fixe dans cette grille, voir plus bas — c'est ce qui permet au débordement des
+     tableaux/code (plus bas) de se centrer par un calcul CSS fiable, sans plus avoir à deviner la
+     largeur d'une colonne latérale. */
   .grille {
     display: grid;
     grid-template-columns: minmax(0, var(--mesure));
     justify-content: center;
     column-gap: clamp(2rem, 5vw, 4.5rem);
     padding-inline: var(--marge);
-  }
-  @media (min-width: 70rem) {
-    .grille { grid-template-columns: 14.5rem minmax(0, var(--mesure)); }
-    .grille > :only-child, .entete-texte, .pied p { grid-column: 2; }
   }
 
   .entete { position: relative; overflow: clip; padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2rem, 5vw, 3.5rem); }
@@ -151,7 +157,9 @@
 
   .langues ul { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin-block-end: 1.6rem; }
   .langues :is(a, span, button) {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
     padding: 0.2rem 0.8rem;
     border: 1px solid var(--bordure);
     border-radius: 999px;
@@ -169,10 +177,16 @@
 
   .corps { padding-block-end: 4rem; }
   main:focus { outline: none; }
-
+  /* Arrivée par le lien d'évitement : liseré cyan à gauche du premier titre, une seconde, puis fondu. */
+  .prose :is(h2, h3, h4)[data-arrivee] { box-shadow: -0.5rem 0 0 0 var(--fond), -0.7rem 0 0 0 var(--cyan); }
+  @media (prefers-reduced-motion: no-preference) { .prose :is(h2, h3, h4) { transition: box-shadow 0.6s ease-out; } }
   .sommaire {
-    font-size: 0.9rem;
-    line-height: 1.45;
+    /* Pas de font-size ici (reste hérité du corps, comme .grille) : var(--mesure) est en em et doit
+       se résoudre dans le MÊME contexte de taille que la colonne de texte, pour le positionnement en
+       marge plus bas (calc(50vw - var(--mesure)/2 …)) — sinon le panneau se décale (vécu 2026-10-20 :
+       chevauchait le titre, var(--mesure) valait alors ~22 % de moins que prévu). Taille 0.9rem reportée
+       sur .sommaire ol (rem, indépendant de ce contexte) : rendu visuel inchangé. */
+    line-height: 1.5;
     margin-block-end: 2.5rem;
     padding: 1.1rem 1.25rem;
     background: var(--surface);
@@ -187,10 +201,12 @@
     color: var(--texte-attenue);
     margin-block-end: 0.7rem;
   }
-  .sommaire ol { list-style: none; padding: 0; display: grid; gap: 0.1rem; }
+  .sommaire ol { font-size: 0.9rem; list-style: none; padding: 0; display: grid; gap: 0.1rem; }
   .sommaire ol ol { padding-inline-start: 0.85rem; margin-block: 0.1rem 0.3rem; }
   .sommaire a {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem; /* cible >= 44 px, WCAG AAA 2.5.5 */
     padding: 0.28rem 0.7rem;
     border-inline-start: 2px solid transparent;
     border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0;
@@ -198,27 +214,201 @@
     text-decoration: none;
   }
   .sommaire a:hover { color: var(--texte-fort); background: var(--surface-2); }
+  /* Contour de focus calé sur le bord du lien (décalage -2px = épaisseur de la bordure gauche, coins
+     gauches droits) : son côté gauche se superpose à la barre cyan de la section en cours au lieu de
+     la doubler. */
+  .sommaire a:focus-visible { outline-offset: -2px; border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0; }
   .sommaire a[aria-current] { color: var(--texte-fort); border-inline-start-color: var(--cyan); background: rgb(111 211 242 / 0.08); }
-  @media (min-width: 70rem) {
-    .sommaire {
-      position: sticky;
+
+  /* Accordéon natif (<details name=…>) : un seul sous-groupe ouvert à la fois, pas de JS requis.
+     Le lien du h2 reste hors du <summary> (ne porte que le chevron) pour ne pas mélanger navigation
+     et dépli/repli sur un même clic — le chevron est superposé en absolu plutôt que mis en ligne par
+     flex sur <details> lui-même (display: contents y est mal supporté pour garder le dépli natif). */
+  .sommaire li:has(> details) { position: relative; }
+  .sommaire li:has(> details) > a { padding-inline-end: 3.1rem; }
+  .sommaire summary {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--rayon-petit);
+    color: var(--texte-attenue);
+    cursor: pointer;
+    list-style: none;
+  }
+  .sommaire summary::-webkit-details-marker { display: none; }
+  .sommaire summary:hover { color: var(--texte-fort); background: var(--surface-2); }
+  .sommaire summary svg {
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) { .sommaire summary svg { transition: rotate 0.15s ease; } }
+  .sommaire details[open] > summary svg { rotate: 90deg; }
+
+  /* Panneau superposé, replié par défaut : seulement si le JS a pu s'initialiser (attribut posé par
+     page.js sur <html>). Sans JS, le sommaire reste affiché normalement en haut du contenu — aucune
+     règle ci-dessous ne s'applique alors, donc toujours utilisable. */
+  :root[data-sommaire-js] .sommaire {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 30;
+    inline-size: min(var(--sommaire-largeur), 86vw);
+    max-block-size: none;
+    margin: 0;
+    /* padding-block-start : dégage le bouton « Sommaire » (fixe, même coin), avec la même marge de
+       recul que .entete un peu plus bas (3.25rem) plus un peu d'air sous le bouton. */
+    padding-block: 4.25rem 1.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 0;
+    border-inline-end: 1px solid var(--bordure-douce);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    translate: -100% 0;
+    visibility: hidden;
+    box-shadow: 0.5rem 0 2rem rgb(0 0 0 / 0.35);
+    /* Légère transparence (panneau superposé seulement : ici recouvert par le rideau sombre déjà
+       assez opaque derrière, donc sans risque pour le contraste du texte) ; redevient pleine
+       opacité une fois posé en marge (>= 85rem, voir plus bas), où le panneau n'est plus un calque
+       mais un bloc normal du fond de page. */
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+  }
+  /* Le bouton dit déjà « Sommaire » : ne pas le répéter juste en dessous une fois le panneau ouvert.
+     Gardé pour le sans-JS (pas de bouton) et pour la version fixe en marge (>= 85rem, voir plus bas),
+     où rien d'autre n'identifie ce bloc. */
+  :root[data-sommaire-js] .sommaire h2 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root[data-sommaire-js] .sommaire[data-ouvert] { translate: 0 0; visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-sommaire-js] .sommaire { transition: translate 0.2s ease, visibility 0s linear 0.2s; }
+    :root[data-sommaire-js] .sommaire[data-ouvert] { transition: translate 0.25s ease, visibility 0s linear 0s; }
+  }
+  .sommaire-rideau {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: rgb(0 0 0 / 0.5);
+  }
+  :root[data-sommaire-js] .sommaire[data-ouvert] ~ .sommaire-rideau { display: block; }
+
+  /* Assez large pour que la marge gauche de la colonne centrée tienne le sommaire sans la recouvrir :
+     posé là en continu (plus besoin de l'ouvrir). Seuil approximatif (dépend de --mesure, qu'un
+     @media ne peut pas lire). La formule elle-même donne un espacement exact (2,5rem) entre le bord
+     droit du panneau et le bord gauche de la colonne, quelle que soit la valeur de --mesure (les deux
+     utilisent le même terme « 50vw - mesure/2 ») — espacement élargi de 1,5 à 2,5rem suite à un
+     chevauchement constaté 2026-10-20 (trop juste). position: fixed + calc(50vw …) plutôt qu'une
+     colonne de grille : indépendant du flux, aucun calcul de centrage à deviner (cf. le débordement
+     des tableaux plus haut, pour la même raison). */
+  @media (min-width: 85rem) {
+    /* Posé en marge, sans bouton pour l'annoncer : le libellé redevient utile ici. */
+    :root[data-sommaire-js] .sommaire h2 { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; }
+    :root[data-sommaire-js] .sommaire {
       inset-block-start: 2rem;
-      align-self: start;
-      max-block-size: calc(100dvh - 4rem);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      margin: 0;
-      padding: 0;
-      background: none;
-      border: 0;
+      inset-block-end: 2rem;
+      inset-inline-start: calc(50vw - var(--mesure) / 2 - var(--sommaire-largeur) - 2.5rem);
+      inline-size: var(--sommaire-largeur);
+      max-block-size: none;
+      padding-block: 1.1rem;
+      translate: 0 0;
+      visibility: visible;
+      box-shadow: none;
+      border-inline-end: 0;
+      background: var(--surface);
+    }
+    .sommaire-rideau { display: none !important; }
+    .sommaire-bouton { display: none !important; }
+  }
+
+  .sommaire-bouton {
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-start: 1rem;
+    z-index: 31;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--bordure);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--texte-fort);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  :root[data-sommaire-js] .sommaire-bouton { display: inline-flex; }
+  .sommaire-bouton:hover { border-color: var(--violet); }
+  .sommaire-bouton svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Fenêtre très étroite : le bouton mord sur la colonne de lecture → icône seule (rond), libellé et
+     raccourci réapparaissent au survol, au focus clavier ou panneau ouvert. Le libellé reste dans
+     l'arbre d'accessibilité (masquage visuel, pas display:none). */
+  @media (max-width: 60.99rem) { /* mesuré : bouton déployé avec « Alt+S » (bord droit à 184 px) mord sur le texte jusqu'à ≈ 950 px */
+    :root[data-sommaire-js] .sommaire-bouton:not(:hover, :focus-visible, [aria-expanded="true"]) {
+      padding-inline: 0;
+      inline-size: 2.75rem;
+      justify-content: center;
+    }
+    :root[data-sommaire-js] .sommaire-bouton:not(:hover, :focus-visible, [aria-expanded="true"]) > :is(span, kbd) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
-  @media (min-width: 40rem) and (max-width: 69.99rem) {
-    .sommaire > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+  /* Le bouton est en position fixe, rien ne réserve sa place dans le flux : sans cette marge, il
+     recouvre le titre (vécu 2026-10-20, mobile). Seulement tant qu'il est visible (< 85rem). */
+  @media (max-width: 84.99rem) {
+    :root[data-sommaire-js] .entete { padding-block-start: calc(clamp(3rem, 9vw, 6.5rem) + 3.25rem); }
   }
 
   .pied { border-block-start: 1px solid var(--bordure-douce); padding-block: 2rem 3rem; font-size: 0.875rem; color: var(--texte-attenue); }
   .pied code { font-family: var(--police-code); font-size: 0.92em; color: var(--texte); }
+  .pied a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+
+  /* Icônes des normes respectées. Libellé toujours présent pour les lecteurs d'écran ; affiché au
+     survol ou au focus clavier, sans disparaître quand le pointeur le survole (WCAG 1.4.13), et
+     masquable avec Échap (voir page.js). Ancré sur la liste (pas sur chaque icône) pour ne jamais
+     dépasser de l'écran. */
+  .normes { position: relative; display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; padding: 0; margin-block-start: 0.75rem; }
+  .norme { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 1px solid var(--bordure-douce); border-radius: 999px; color: var(--texte-attenue); cursor: default; }
+  .norme:hover, .norme:focus-visible { color: var(--texte-fort); border-color: var(--violet); }
+  .norme svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .norme-libelle {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(100% + 0.5rem);
+    inline-size: max-content;
+    max-inline-size: 100%;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .norme:is(:hover, :focus-visible) .norme-libelle { opacity: 1; pointer-events: auto; }
+  :root[data-sans-infobulle] .norme-libelle { opacity: 0 !important; pointer-events: none !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .norme-libelle { transition: opacity 0.2s ease; }
+    .norme:is(:hover, :focus-visible) .norme-libelle { transition-duration: 0.25s; }
+  }
 
   .progression {
     position: fixed;
@@ -240,6 +430,15 @@
   /* Semi-light (350) : choix de l'utilisateur, plus fin sur fond sombre ; chapô et interface restent en 400 */
   .prose { font-weight: 350; text-wrap: pretty; hanging-punctuation: first; }
   .prose > * + * { margin-block-start: 1.15em; }
+  /* Espacement entre deux paragraphes >= 1,5 x l'interligne (1,72 -> 2,6em), WCAG AAA 1.4.8 : ne
+     concerne que des paragraphes consécutifs (pas ceux voisins d'une liste, d'un tableau, etc.). */
+  .prose p + p { margin-block-start: 2.6em; }
+  /* Paragraphe réduit à un texte en gras (« **Discord** » suivi d'une liste) : c'est un intertitre.
+     Même espace qu'un titre de niveau 5 au-dessus, collé à son contenu en dessous — quel que soit
+     l'élément qui le précède. */
+  .prose p.intertitre { margin-block-start: 1.6rem; }
+  .prose p.intertitre + * { margin-block-start: 0.5em; }
+  .prose :is(h2, h3, h4, h5, h6) + p.intertitre { margin-block-start: 0.75em; }
 
   .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
     position: relative;
@@ -265,10 +464,35 @@
     background: var(--degrade);
     margin-block-end: 0.9rem;
   }
-  .prose h3 { font-size: 1.28em; font-weight: 650; margin-block-start: 2.2rem; }
-  .prose h4 { font-size: 1.08em; font-weight: 650; margin-block-start: 1.8rem; }
+  /* Couleurs des titres tirées de la palette du thème (celles du dégradé du h1) : h2 violet, h3 cyan */
+  .prose h2 { color: var(--violet); }
+  .prose h3 { font-size: 1.28em; font-weight: 650; margin-block-start: 2.2rem; color: var(--cyan); }
+  /* h4 en police du texte (sans serif) : se distingue du h3 (serif, plus grand) au premier coup d'œil */
+  .prose h4 { font-family: var(--police); font-size: 1.02em; font-weight: 600; margin-block-start: 1.8rem; }
   .prose :is(h5, h6) { font-size: 1em; font-weight: 650; margin-block-start: 1.6rem; color: var(--texte); }
   .prose :is(h2, h3, h4, h5, h6) + * { margin-block-start: 0.75em; }
+
+  kbd {
+    font-family: var(--police-code);
+    font-size: 0.72em;
+    font-weight: 500;
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--bordure);
+    border-radius: 0.3rem;
+    color: var(--texte-attenue);
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .sommaire-bouton kbd { margin-inline-start: 0.15rem; }
+
+  .icone-marque {
+    inline-size: 0.85em;
+    block-size: 0.85em;
+    display: inline-block;
+    vertical-align: -0.1em;
+    fill: currentColor;
+  }
 
   .ancre {
     margin-inline-start: 0.45em;
@@ -279,20 +503,20 @@
   }
   :is(h2, h3, h4, h5, h6):hover .ancre, .ancre:focus-visible { opacity: 1; }
   .ancre:hover { color: var(--cyan); }
-  @media (hover: none) { .ancre { opacity: 0.55; } }
+  @media (hover: none) { .ancre { opacity: 0.95; } }
 
-  .prose strong { color: var(--texte-fort); font-weight: 650; }
-  .prose em { color: #e1e3ee; }
+  .prose strong { color: var(--texte-fort); font-weight: 400; }
+  .prose em { color: inherit; }
 
   .prose :is(ul, ol) { padding-inline-start: 1.4em; }
   .prose li + li, .prose li > :is(ul, ol) { margin-block-start: 0.45em; }
-  .prose li > p + p { margin-block-start: 0.6em; }
+  .prose li > p + p { margin-block-start: 1.5lh; }
   .prose ul > li::marker { color: var(--violet); }
   .prose ol > li::marker { color: var(--cyan); font-weight: 650; font-variant-numeric: tabular-nums; }
   .prose li:has(> input[type="checkbox"]) { list-style: none; margin-inline-start: -1.4em; }
   .prose input[type="checkbox"] { accent-color: var(--violet); margin-inline-end: 0.5em; vertical-align: -0.1em; }
 
-  .prose a.externe::after {
+  .prose a.externe::after, .prose a.externe .mot-fin::after {
     content: "↗";
     content: "↗" / "";
     display: inline-block;
@@ -301,6 +525,11 @@
     text-decoration: none;
     color: var(--texte-attenue);
   }
+  /* Lien dont le dernier mot est enveloppé (.mot-fin) : la flèche s'y accroche et ne peut pas passer seule à la
+     ligne. Même idée pour le logo d'une marque (.icone-mot : logo + espace fine + premier mot). */
+  .prose a.externe.avec-fin::after { content: none; }
+  .mot-fin, .icone-mot { white-space: nowrap; }
+  .icone-mot .gloss-bulle { white-space: normal; }
 
   .prose blockquote {
     padding: 0.9rem 1.25rem;
@@ -310,6 +539,7 @@
     color: #c9ccdb;
   }
   .prose blockquote > * + * { margin-block-start: 0.7em; }
+  .prose blockquote > p + p { margin-block-start: 1.5lh; }
 
   .alerte {
     --teinte: var(--cyan);
@@ -320,6 +550,7 @@
     background: color-mix(in srgb, var(--teinte) 7%, var(--fond));
   }
   .alerte > * + * { margin-block-start: 0.6em; }
+  .alerte > p:not(.alerte-titre) + p { margin-block-start: 1.5lh; }
   .alerte-titre { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--teinte); }
   .alerte-icone { inline-size: 1.15em; block-size: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .alerte-tip { --teinte: var(--vert); }
@@ -332,33 +563,182 @@
   .prose img { border-radius: var(--rayon-petit); }
   .prose p > img:only-child { margin-inline: auto; }
 
+  /* Débordement contrôlé, aligné à gauche sur le texte (jamais vers la gauche : un débordement
+     centré mordait côté gauche jusque dans la marge du sommaire, vécu 2026-10-20). Tableaux et blocs
+     de code peuvent dépasser --mesure jusqu'à --mesure-large, sans jamais dépasser la marge droite
+     de la page : max-width = distance entre le bord gauche de la colonne de texte (50vw - mesure/2)
+     et le bord droit de la zone de contenu (100vw - marge). Pur CSS (min(), calc()), recalculé par
+     le navigateur à chaque redimensionnement — pas de mesure figée par convertir.mjs. Fiable depuis
+     que le sommaire n'est plus une colonne de la grille (ci-dessus) : plus de centrage asymétrique à
+     deviner, la formule n'a plus qu'à connaître --mesure, --mesure-large et --marge, tous fixes. */
+  .prose > :is(.tableau, .code) {
+    /* fit-content (mot-clé nu, pas la forme fonction fit-content(<cap>) : pas supportée pour
+       inline-size/width hors grille sur ce moteur, vérifié — CSS.supports la rejette) + un plafond en
+       max-inline-size : le bloc ne prend que la largeur dont son contenu a besoin, jusqu'à ce
+       plafond — un tableau compact reste compact, seul un tableau dense déborde réellement jusque là.
+       Avant, inline-size fixait TOUJOURS la largeur au plafond, donc le navigateur (table-layout:
+       auto) devait répartir cet espace entre les colonnes même sans besoin, gonflant au passage toute
+       colonne à l'en-tête long (vécu 2026-10-20). min-inline-size : jamais plus étroit que la colonne
+       de texte (--mesure), pour qu'un petit tableau ne paraisse pas incongru, plus étroit que la
+       prose qui l'entoure. */
+    min-inline-size: min(var(--mesure), 100%);
+    /* Plafond : du bord gauche réel de la colonne (max(marge, 50vw - mesure/2), donc la marge quand la fenêtre
+       est plus étroite que --mesure) jusqu'à la marge droite de la page. */
+    max-inline-size: min(var(--mesure-large), calc(100vw - var(--marge) - max(var(--marge), 50vw - var(--mesure) / 2)));
+    inline-size: fit-content;
+  }
+
+  /* Section « Sources » : une puce = un lien sur une seule ligne, quitte à dépasser la colonne de texte (même
+     plafond que les tableaux). Texte de lien de 80 caractères au plus (convertir.mjs le signale) : assez large dès
+     70 em de fenêtre ; en deçà, retour à la ligne normal plutôt qu'un débordement de la page. */
+  @media (min-width: 70em) {
+    .prose > ul.sources {
+      min-inline-size: min(var(--mesure), 100%);
+      max-inline-size: min(var(--mesure-large), calc(100vw - var(--marge) - max(var(--marge), 50vw - var(--mesure) / 2)));
+      inline-size: fit-content;
+    }
+    .prose > ul.sources li { white-space: nowrap; }
+  }
+
+  /* position: relative : les textes réservés aux lecteurs d'écran (.visuellement-cache, en absolu) restent dans le
+     tableau défilant au lieu de prolonger la page vers la droite (débordement horizontal à 375 px, mesuré). */
   .tableau {
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--bordure-douce);
     border-radius: var(--rayon);
     background: var(--surface);
   }
-  .tableau table { inline-size: 100%; border-collapse: collapse; font-size: 0.94em; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  /* Pas d'inline-size: 100% ici : une largeur en % empêche le navigateur d'utiliser la taille de
+     contenu réelle de la table (max-content) pour calculer le fit-content du conteneur .tableau
+     ci-dessus — toutes les tables retombaient alors sur le plancher --mesure, qu'elles en aient
+     besoin ou non (vécu 2026-10-20). Laissée libre, la table dicte sa propre largeur ; min-inline-size
+     évite seulement qu'elle s'écrase sous celle du conteneur si son contenu est plus étroit. */
+  .tableau table { min-inline-size: 100%; border-collapse: collapse; font-size: 0.94em; line-height: 1.5; font-variant-numeric: tabular-nums; }
   .tableau th, .tableau td { padding: 0.65rem 1rem; text-align: start; vertical-align: top; }
   .tableau thead th { background: var(--surface-2); color: var(--texte-fort); font-weight: 650; white-space: nowrap; }
   .tableau tbody tr + tr { border-block-start: 1px solid var(--bordure-douce); }
   .tableau tbody tr:hover { background: rgb(255 255 255 / 0.025); }
-  .tableau th[align="center"], .tableau td[align="center"] { text-align: center; }
-  .tableau th[align="right"], .tableau td[align="right"] { text-align: end; }
+  .tableau :is(th, td).aligne-center { text-align: center; }
+  .tableau :is(th, td).aligne-right { text-align: end; }
+
+  /* Notes de cellules trop longues (voir --lignes-cellule dans convertir.mjs) */
+  .note-marque { color: var(--violet); font-weight: 650; text-decoration: none; }
+  .note-marque:hover, .note-marque:focus-visible { color: var(--cyan); }
+  .notes-tableau { margin-block-start: 0.6rem; display: grid; gap: 0.35rem; }
+  .prose .notes-tableau { list-style: none; padding: 0; }
+  .prose .notes-tableau li + li { margin-block-start: 0; }
+  .notes-tableau li { font-size: 0.92em; color: var(--texte-attenue); }
+  .notes-tableau em { color: var(--texte); font-style: italic; }
+
+  /* Lien d'évitement : tombe du haut du viewport, centré sur la colonne de texte, à la même distance
+     du bord haut que le bouton « Sommaire » (1rem). Chute rapide puis ralentie sur le dernier dixième
+     du trajet. Caché au-dessus du viewport tant qu'il n'a pas le focus (reste focusable). */
+  /* Glossaire : termes liés à leur première occurrence (trait pointillé, hérite la couleur du texte pour
+     ne pas être confondus avec un lien externe) et liste de définitions avec lien de retour. */
+  .gloss { color: inherit; text-decoration-style: dotted; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 0.26em; }
+  .gloss:hover { color: var(--lien-survol); text-decoration-color: currentColor; }
+  /* Infobulle de la définition, en plus du lien vers le glossaire (qui reste le chemin accessible au
+     tactile et sans survol). Positionnée par page.js en position fixe (ne dépasse jamais d'un tableau
+     défilant ni de l'écran). Masquée aux lecteurs d'écran (aria-hidden) : la définition leur est donnée
+     par aria-describedby sur le lien. WCAG 1.4.13 respecté : survolable (un pont invisible de 1,5 rem
+     comble l'écart avec le mot, le pointeur peut y passer sans la fermer), masquable avec Échap,
+     persistante. Confort : la boîte visible est décalée du mot, donc le pointeur posé sur le mot ne la
+     recouvre pas. Largeur : s'étend jusqu'à 34 rem (~80 caractères, AAA 1.4.8) ou jusqu'à la marge
+     droite si elle est plus proche (page.js), avant de passer à la ligne. */
+  .gloss-bulle {
+    display: block;
+    position: fixed;
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.4;
+    pointer-events: none;
+    z-index: 40;
+    inline-size: max-content;
+    max-inline-size: min(34rem, calc(100vw - 1rem));
+    padding: 0.6rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--violet) 65%, var(--surface-2));
+    border-radius: var(--rayon);
+    background: var(--surface-2);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 0.5);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: start;
+    text-decoration: none;
+    white-space: normal; /* le mot (.gloss-mot) est en nowrap : sans ça le texte ne passe jamais à la ligne et déborde */
+    text-wrap: pretty;
+  }
+  /* Pont invisible entre le mot et la boîte (même hauteur que l'écart posé par page.js) : le pointeur
+     peut le traverser sans fermer l'infobulle. */
+  .gloss-bulle::before { content: ""; position: absolute; inset-inline: 0; block-size: 1.5rem; }
+  .gloss-bulle[data-cote="bas"]::before { inset-block-start: -1.5rem; }
+  .gloss-bulle[data-cote="haut"]::before { inset-block-end: -1.5rem; }
+  :root[data-sans-infobulle] .gloss-bulle { display: none !important; }
+  /* Apparition / disparition : fondu et zoom depuis le mot (départ lent, arrivée vive), ~0,3 s dans les
+     deux sens. page.js pose visibility:visible à l'ouverture et la retire à la fermeture ; la visibilité
+     bascule après le fondu à la fermeture (délai) pour que l'effet inverse soit visible. Sans animation
+     si l'utilisateur préfère moins de mouvement. */
+  .gloss-bulle { transition: opacity 0.2s cubic-bezier(0.6, 0, 0.2, 1), scale 0.2s cubic-bezier(0.6, 0, 0.2, 1), visibility 0s linear 0.2s; }
+  .gloss-bulle[style*="visible"] { opacity: 1; scale: 1; pointer-events: auto; transition-duration: 0.3s, 0.3s, 0s; transition-delay: 0s; }
+  .gloss-bulle[data-cote="bas"] { transform-origin: top left; }
+  .gloss-bulle[data-cote="haut"] { transform-origin: bottom left; }
+  @media (prefers-reduced-motion: reduce) { .gloss-bulle { transition: none; } }
+  :is(.glossaire, .prose dl) dt { margin-block-start: 1.1em; font-weight: 650; color: var(--texte-fort); }
+  :is(.glossaire, .prose dl) dt:first-child { margin-block-start: 0; }
+  :is(.glossaire, .prose dl) dd { margin-inline-start: 0; margin-block-start: 0.2em; }
+
+  /* Surlignage ==x==, indices/exposants, notes de bas de page [^1]. Surlignage : #f4e9b8 sur #3d3300 = 10,3:1. */
+  .prose mark { background: #3d3300; color: #f4e9b8; padding-inline: 0.2em; border-radius: 0.2em; }
+  .prose :is(sub, sup) { line-height: 0; }
+  /* Formules (MathML rendu à la génération) : héritent la couleur du texte ; la formule en bloc défile si trop large. */
+  .prose math { font-size: 1.1em; }
+  .prose .formule { margin-block: 1.4rem; overflow-x: auto; padding-block: 0.4rem; }
+  .prose .formule:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .note-ref a { color: var(--violet); font-weight: 650; text-decoration: underline; padding-inline: 0.1em; }
+  .note-ref a:hover, .note-ref a:focus-visible { color: var(--cyan); }
+  .notes-bas { margin-block-start: 3rem; padding-block-start: 1rem; border-block-start: 1px solid var(--bordure-douce); }
+  .notes-bas li { font-size: 0.92em; color: var(--texte-attenue); }
+  .note-retour { margin-inline-start: 0.3em; text-decoration: underline; color: var(--violet); }
+  .note-retour:hover, .note-retour:focus-visible { color: var(--cyan); }
+  .gloss-retour { margin-inline-start: 0.4em; text-decoration: none; }
+  .gloss-retour:hover { text-decoration: underline; }
 
   .evitement {
-    position: absolute;
-    inset-inline-start: 1rem;
-    inset-block-start: -10rem;
-    z-index: 20;
-    padding: 0.6rem 1rem;
-    background: var(--texte-fort);
-    color: var(--fond);
-    border-radius: var(--rayon-petit);
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-start: 50%;
+    translate: -50% -300%;
+    z-index: 32;
+    padding: 0.5rem 0.9rem;
+    min-block-size: 2.75rem;
+    border: 1px solid var(--bordure);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--texte-fort);
+    font-size: 0.85rem;
     font-weight: 650;
     text-decoration: none;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
   }
-  .evitement:focus { inset-block-start: 1rem; }
+  .evitement:hover { border-color: var(--violet); }
+  .evitement:focus { translate: -50% 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .evitement:focus { animation: chute 0.4s both; }
+  }
+  @keyframes chute {
+    0% { translate: -50% -300%; animation-timing-function: cubic-bezier(0.3, 0.6, 0.8, 0.9); }
+    60% { translate: -50% -30%; animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+    100% { translate: -50% 0; }
+  }
+  /* Colonne étroite (téléphone) : le lien centré chevauche le bouton « Sommaire » ; le bouton descend
+     alors sous lui tant que le lien a le focus. */
+  @media (max-width: 34rem) {
+    :root[data-sommaire-js]:has(.evitement:focus) .sommaire-bouton { inset-block-start: 4rem; }
+  }
 }
 
 @layer code {
@@ -391,7 +771,29 @@
     border-block-end: 1px solid var(--bordure-douce);
     background: var(--surface);
   }
-  .code-langue { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-attenue); }
+  .code-langue svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .code-langue { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-attenue); }
+  /* Métadonnées d'un bloc : système (icône + libellé) et nom de fichier, à côté du langage ou des onglets,
+     chacun séparé par un filet. En largeur étroite, le libellé d'un système à icône se masque (reste lu). */
+  .code-gauche { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0.75rem; min-inline-size: 0; }
+  .code-meta, .code-meta-actif { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.2rem 0; min-inline-size: 0; }
+  .code-meta-actif { flex: 1; }
+  .code-meta-actif[hidden] { display: none; }
+  /* Filet entre les onglets et le langage de l'onglet actif. */
+  .code-meta-actif > .code-langue { padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--bordure); }
+  .code-meta-actif > .code-meta { margin-inline-start: 0.75rem; }
+  .code-systeme, .code-titre { display: inline-flex; align-items: center; gap: 0.4rem; padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--bordure); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--texte-attenue); }
+  .code-meta > :nth-child(n + 2) { margin-inline-start: 0.75rem; }
+  .code-titre { font-family: var(--police-code); font-size: 0.78rem; overflow-wrap: anywhere; }
+  .code-systeme svg.icone-systeme { inline-size: 1.05em; block-size: 1.05em; flex: none; fill: currentColor; stroke: none; }
+  .code-systeme svg.icone-systeme.trait { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .code-systemes-liste { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .code-systemes-liste svg.icone-systeme { margin-inline: 0.1rem; }
+  @media (max-width: 30rem) {
+    .code-systeme.avec-icone .code-systeme-texte { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  /* Ligne mise en valeur ({2,5-7} dans l'info string) : fond teinté + liseré, sans atténuer les autres lignes. */
+  .ligne-vive { display: inline-block; min-inline-size: calc(100% + 2.3rem); margin-inline: -1.15rem; padding-inline: 1.15rem; background: rgb(111 211 242 / 0.12); box-shadow: inset 3px 0 0 var(--cyan); }
   .copier {
     padding: 0.2rem 0.75rem;
     border: 1px solid var(--bordure);
@@ -401,10 +803,34 @@
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    min-block-size: 1.75rem;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
   }
+  .copier { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+  .copier svg { inline-size: 1em; block-size: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .copier[data-etat="ok"] svg { display: none; }
   .copier:hover { color: var(--texte-fort); border-color: var(--violet); background: var(--surface-2); }
   .copier[data-etat="ok"] { color: var(--vert); border-color: currentColor; }
+
+  /* Onglets d'un bloc de code (un langage / interpréteur par onglet). Sans JS : tous les panneaux affichés l'un
+     sous l'autre, chacun précédé de son titre ; avec JS (data-onglets-js sur <html>) : onglets. */
+  .onglets { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .onglet {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    min-block-size: 2.75rem; padding: 0.2rem 0.9rem;
+    border: 1px solid transparent; border-radius: 999px;
+    background: none; color: var(--texte-attenue);
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer;
+  }
+  .onglet svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .onglet:hover { color: var(--texte-fort); }
+  .onglet[aria-selected="true"] { color: var(--texte-fort); background: var(--surface-2); border-color: var(--bordure); box-shadow: inset 0 -2px 0 var(--cyan); }
+  .onglet-titre { display: flex; align-items: center; gap: 0.45rem; margin: 0; padding: 0.5rem 1.15rem; border-block-end: 1px solid var(--bordure-douce); background: var(--surface); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-attenue); }
+  .onglet-titre svg { inline-size: 1.1em; block-size: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .onglet-panneau + .onglet-panneau { border-block-start: 1px solid var(--bordure-douce); }
+  :root[data-onglets-js] .onglet-titre { display: none; }
+  :root:not([data-onglets-js]) .code-onglets > .code-tete { display: none; }
 
   .code pre {
     margin: 0;
@@ -417,6 +843,9 @@
     color: #dfe2ee;
     font-variant-ligatures: none;
   }
+  /* Le <code> imbriqué reprend la police et la taille du <pre> : sans cela, la feuille UA lui impose le
+     générique « monospace » (pile --police-code ignorée, taille réduite par le navigateur). */
+  .code pre code { font-family: inherit; font-size: inherit; }
   .code pre:focus-visible { outline-offset: -2px; border-radius: 0; }
 
   /* Coloration highlight.js : chaque teinte >= 7:1 sur --code-fond, commentaires >= 5,5:1 */
@@ -429,6 +858,9 @@
   .hljs-attr, .hljs-attribute, .hljs-name, .hljs-selector-class, .hljs-selector-id { color: #ffabd6; }
   .hljs-variable, .hljs-template-variable, .hljs-params, .hljs-property { color: #f5c595; }
   .hljs-deletion { color: #ffa3a3; }
+  /* Shell (posés par colorerCommandes, pas par highlight.js) : programme appelé, et options -x / --xxx. */
+  .hljs-commande { color: #a8d0ff; font-weight: 600; } /* Lc 75 sur --code-fond */
+  .hljs-option { color: #e6cb94; } /* Lc 76 */
   .hljs-emphasis { font-style: italic; }
   .hljs-strong { font-weight: 700; }
 }
@@ -454,10 +886,14 @@
     :root { --fond: #fff; --texte: #1a1a1a; --texte-fort: #000; --texte-attenue: #444; --lien: #0645ad; --code-fond: #f6f6f8; --code-inline-fond: #eee; --code-inline: #6b2c00; --surface: #f6f6f8; --surface-2: #ececf0; --bordure: #ccc; --bordure-douce: #ddd; color-scheme: light; }
     body { background: #fff; font-size: 11pt; }
     .entete h1 { color: #000; background: none; }
-    .sommaire, .progression, .copier, .ancre, .evitement { display: none !important; }
+    .sommaire, .progression, .copier, .ancre, .evitement, .gloss-bulle, .onglets { display: none !important; }
+    :root[data-onglets-js] .onglet-panneau[hidden] { display: block !important; }
+    :root[data-onglets-js] .onglet-titre { display: flex !important; }
     .grille { grid-template-columns: 1fr !important; }
-    .code pre { white-space: pre-wrap; color: #1a1a1a; }
-    .prose a.externe::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+    .prose > :is(.tableau, .code) { width: auto; max-width: 100%; inline-size: auto; }
+  .code pre { white-space: pre-wrap; color: #1a1a1a; }
+    .prose a.externe::after, .prose a.externe.avec-fin::after { content: " (" attr(href) ")"; font-size: 0.8em; }
+    .prose a.externe .mot-fin::after { content: none; }
     .prose :is(h2, h3) { break-after: avoid; }
     .code, .tableau, .alerte { break-inside: avoid; }
   }
@@ -467,13 +903,14 @@
 <body>
 <a class="evitement" href="#en-contenu">Skip to content</a>
 <div class="progression" aria-hidden="true"></div>
-<nav class="langues" aria-label="Language"><ul><li><button type="button" data-lang="en" aria-pressed="true">English</button></li><li><button type="button" data-lang="fr" aria-pressed="false">Français</button></li></ul></nav><div class="lang-page" lang="en" data-lang="en" data-titre="TW-Hover-Tilt" data-description="A TiddlyWiki widget wrapping hover-tilt&#39;s Web Component for a 3D tilt/glare pointer effect on any content."><header class="entete">
+<div class="lang-page" lang="en" data-lang="en" data-titre="TW-Hover-Tilt" data-description="A TiddlyWiki widget wrapping hover-tilt's Web Component for a 3D tilt/glare pointer effect on any content." data-evitement="Skip to content" data-sommaire="Contents" data-copie-ok="Code copied to clipboard" data-copie-echec="Copy failed: the code is selected, press Ctrl+C"><header class="entete" aria-label="English">
 <div class="aurore" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="grille">
 <div class="entete-texte">
+<nav class="langues" aria-label="Language"><ul><li><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></li><li><button type="button" data-lang="fr" lang="fr" aria-pressed="false">Français</button></li></ul></nav>
 <h1>TW-Hover-Tilt</h1>
 <div class="chapo">
-<p>A TiddlyWiki widget wrapping <a href="https://hover-tilt.simey.me" class="externe" rel="noopener">hover-tilt</a>&#39;s Web Component for a 3D tilt/glare pointer effect on any content.</p>
+<p>A TiddlyWiki widget wrapping <a href="https://hover-tilt.simey.me" class="externe avec-fin" rel="noopener"><span class="mot-fin">hover-tilt</span></a>'s Web Component for a 3D tilt/glare pointer effect on any content.</p>
 </div>
 <p class="badges"><img src="https://img.shields.io/badge/status-experimental-orange" alt="Status" loading="lazy" decoding="async"></p>
 </div>
@@ -484,53 +921,53 @@
 <h2 id="en-sommaire-titre">Contents</h2>
 <ol><li><a href="#en-what-this-is">What this is</a></li><li><a href="#en-requirements">Requirements</a></li><li><a href="#en-developing">Developing</a></li><li><a href="#en-updating-hover-tilt">Updating hover-tilt</a></li><li><a href="#en-testing">Testing</a></li><li><a href="#en-installation">Installation</a></li><li><a href="#en-license">License</a></li></ol>
 </nav>
-<main id="en-contenu" tabindex="-1">
+<main id="en-contenu" tabindex="-1" aria-label="English">
 <article class="prose">
 <h2 id="en-what-this-is">What this is<a class="ancre" href="#en-what-this-is"><span class="visuellement-cache">Link to section « What this is »</span><span aria-hidden="true">#</span></a></h2>
 <p>TiddlyWiki has no notion of npm or ES modules — it evaluates JS tiddlers inside a <code>function(module, exports, require)</code> sandbox, which chokes on <code>import</code>/<code>export</code>. hover-tilt (itself written in Svelte 5) ships its own prebuilt Web Component — a self-registering, dependency-free <code>&lt;hover-tilt&gt;</code> custom element. This plugin vendors that file as-is (<code>src/hover-tilt/modules/hover-tilt.min.js</code>: TW module header added, its one ESM <code>export</code> statement removed, minified with terser), and a plain TiddlyWiki widget loads it via <code>require()</code> like any other module, then drives the resulting <code>&lt;hover-tilt&gt;</code> element directly.</p>
 <p>It ships one widget:</p>
 <ul>
-<li><code>&lt;$HoverTilt&gt;</code> — wraps whatever content is written in its own body with hover-tilt&#39;s 3D tilt/glare effect, exposing (almost) hover-tilt&#39;s entire prop surface as attributes</li>
+<li><code>&lt;$HoverTilt&gt;</code> — wraps whatever content is written in its own body with hover-tilt's 3D tilt/glare effect, exposing (almost) hover-tilt's entire prop surface as attributes</li>
 <li>i18n on both the JS side (<code>modules/lang.js</code>) and the wikitext side (<code>language/lingo.tid</code>), with <code>en-GB</code> and <code>fr-FR</code> bundled</li>
-<li>an interactive playground tuning every attribute at once, in the dev wiki (<code>wiki/tiddlers/Playground.tid</code>) and the <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe" rel="noopener">online demo</a> — not shipped with the plugin</li>
+<li>an interactive playground tuning every attribute at once, in the dev wiki (<code>wiki/tiddlers/Playground.tid</code>) and the <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe avec-fin" rel="noopener">online <span class="mot-fin">demo</span></a> — not shipped with the plugin</li>
 </ul>
-<p>Up to v0.1.0 this plugin compiled its own Svelte wrapper through Vite; since v0.2.0 it drives hover-tilt&#39;s prebuilt Web Component instead and compiles nothing itself (see the plugin&#39;s history tab for the changelog).</p>
+<p>Up to v0.1.0 this plugin compiled its own Svelte wrapper through Vite; since v0.2.0 it drives hover-tilt's prebuilt Web Component instead and compiles nothing itself (see the plugin's history tab for the changelog).</p>
 <h2 id="en-requirements">Requirements<a class="ancre" href="#en-requirements"><span class="visuellement-cache">Link to section « Requirements »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
-<li><a href="https://nodejs.org/" class="externe" rel="noopener">Node.js</a> and <a href="https://pnpm.io/" class="externe" rel="noopener">pnpm</a> (<code>pnpm@11.9.0</code> pinned in <code>package.json</code>)</li>
-<li>Clone <a href="https://github.com/nikorion/tw-dev" class="externe" rel="noopener">tw-dev</a> next to this repository: <code>pnpm dev</code> runs it, and it links by itself the nikorion plugins the dev wiki loads — from clones sitting next to this one (<code>../TW-Math</code>…), so your edits to them are live, otherwise from a read-only copy it fetches from GitHub. No symlink, no <code>TIDDLYWIKI_PLUGIN_PATH</code>, no admin rights. <code>pnpm build</code> alone still needs <code>TIDDLYWIKI_PLUGIN_PATH</code>: point it to <code>../tw-dev/.state/TW-Hover-Tilt/plugins</code>, created by <code>pnpm dev</code>.</li>
+<li><a href="https://nodejs.org/" class="externe avec-fin" rel="noopener"><span class="mot-fin">Node.js</span></a> and <a href="https://pnpm.io/" class="externe avec-fin" rel="noopener"><span class="mot-fin">pnpm</span></a> (<code>pnpm@11.9.0</code> pinned in <code>package.json</code>)</li>
+<li>Clone <a href="https://github.com/nikorion/tw-dev" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tw-dev</span></span></a> next to this repository: <code>pnpm dev</code> runs it, and it links by itself the nikorion plugins the dev wiki loads — from clones sitting next to this one (<code>../TW-Math</code>…), so your edits to them are live, otherwise from a read-only copy it fetches from GitHub. No symlink, no <code>TIDDLYWIKI_PLUGIN_PATH</code>, no admin rights. <code>pnpm build</code> alone still needs <code>TIDDLYWIKI_PLUGIN_PATH</code>: point it to <code>../tw-dev/.state/TW-Hover-Tilt/plugins</code>, created by <code>pnpm dev</code>.</li>
 </ul>
 <h2 id="en-developing">Developing<a class="ancre" href="#en-developing"><span class="visuellement-cache">Link to section « Developing »</span><span aria-hidden="true">#</span></a></h2>
 <div class="code" role="group" aria-labelledby="en-code-1-l">
-<div class="code-tete"><span class="code-langue" id="en-code-1-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="en-code-1-l">Copy</button></div>
-<pre tabindex="0"><code class="hljs language-bash">pnpm install</code></pre>
+<div class="code-tete"><span class="code-gauche" id="en-code-1-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Bash</span></span><button type="button" class="copier" id="en-code-1-b" data-copier="" hidden aria-labelledby="en-code-1-b code-1-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code class="hljs language-bash"><span class="hljs-commande">pnpm</span> install</code></pre>
 </div>
 <p>Test it inside TiddlyWiki, with automatic rebuild + browser reload on every change under <code>src/hover-tilt/</code>:</p>
 <div class="code" role="group" aria-labelledby="en-code-2-l">
-<div class="code-tete"><span class="code-langue" id="en-code-2-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="en-code-2-l">Copy</button></div>
-<pre tabindex="0"><code class="hljs language-bash">pnpm dev</code></pre>
+<div class="code-tete"><span class="code-gauche" id="en-code-2-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Bash</span></span><button type="button" class="copier" id="en-code-2-b" data-copier="" hidden aria-labelledby="en-code-2-b code-2-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code class="hljs language-bash"><span class="hljs-commande">pnpm</span> dev</code></pre>
 </div>
 <p><code>pnpm dev</code> prints the URL to open (random free port, remembered for the next run). It runs the shared dev server <code>../tw-dev</code> (cloned next to this repository): a change to a JS module or <code>plugin.info</code> restarts TiddlyWiki, any other file (<code>.tid</code>, <code>.multids</code>, <code>.css</code>…) is pushed live over SSE, and the browser reloads after a restart.</p>
 <h2 id="en-updating-hover-tilt">Updating hover-tilt<a class="ancre" href="#en-updating-hover-tilt"><span class="visuellement-cache">Link to section « Updating hover-tilt »</span><span aria-hidden="true">#</span></a></h2>
 <p><code>src/hover-tilt/modules/hover-tilt.min.js</code> is a vendored, committed file — it is <strong>not</strong> rebuilt automatically by <code>pnpm dev</code> or <code>pnpm build</code>. To pick up a new hover-tilt release:</p>
 <div class="code" role="group" aria-labelledby="en-code-3-l">
-<div class="code-tete"><span class="code-langue" id="en-code-3-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="en-code-3-l">Copy</button></div>
-<pre tabindex="0"><code class="hljs language-bash">pnpm update:hover-tilt</code></pre>
+<div class="code-tete"><span class="code-gauche" id="en-code-3-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Bash</span></span><button type="button" class="copier" id="en-code-3-b" data-copier="" hidden aria-labelledby="en-code-3-b code-3-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code class="hljs language-bash"><span class="hljs-commande">pnpm</span> update:hover-tilt</code></pre>
 </div>
 <p>This chains three steps: <code>pnpm update hover-tilt</code> (bumps the npm dependency), <code>pnpm vendor:hover-tilt</code> (reads <code>node_modules/hover-tilt/dist/hover-tilt.js</code>, strips its one ESM <code>export</code> statement, minifies it with terser, and writes the result to <code>modules/hover-tilt.min.js</code> with a fresh TW/license header — <code>@date</code> there is the vendoring date, not a hover-tilt release date), then <code>pnpm build</code> to confirm the plugin still loads cleanly.</p>
 <h2 id="en-testing">Testing<a class="ancre" href="#en-testing"><span class="visuellement-cache">Link to section « Testing »</span><span aria-hidden="true">#</span></a></h2>
-<p>There is no automated test suite. &quot;Testing&quot; here means:</p>
+<p>There is no automated test suite. "Testing" here means:</p>
 <div class="code" role="group" aria-labelledby="en-code-4-l">
-<div class="code-tete"><span class="code-langue" id="en-code-4-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="en-code-4-l">Copy</button></div>
-<pre tabindex="0"><code class="hljs language-bash">pnpm lint         <span class="hljs-comment"># ESLint on the TiddlyWiki-side modules (hover-tilt.min.js excluded — it&#x27;s vendored)</span>
-pnpm build        <span class="hljs-comment"># dist/TW-Hover-Tilt-Plugin.json + docs/ (demo wiki, published by CI)</span></code></pre>
+<div class="code-tete"><span class="code-gauche" id="en-code-4-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Bash</span></span><button type="button" class="copier" id="en-code-4-b" data-copier="" hidden aria-labelledby="en-code-4-b code-4-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copy</span></button></div>
+<pre tabindex="0"><code class="hljs language-bash"><span class="hljs-commande">pnpm</span> lint         <span class="hljs-comment"># ESLint on the TiddlyWiki-side modules (hover-tilt.min.js excluded — it's vendored)</span>
+<span class="hljs-commande">pnpm</span> build        <span class="hljs-comment"># dist/TW-Hover-Tilt-Plugin.json + docs/ (demo wiki, published by CI)</span></code></pre>
 </div>
-<p>A green <code>pnpm build</code> is a strong signal: it proves every <code>.tid</code>/<code>.info</code> file parses and every module&#39;s <code>require()</code> graph resolves. It does <strong>not</strong> prove the widget renders correctly in a browser — check that manually in a browser (URL printed by <code>pnpm dev</code>) after <code>pnpm dev</code>.</p>
+<p>A green <code>pnpm build</code> is a strong signal: it proves every <code>.tid</code>/<code>.info</code> file parses and every module's <code>require()</code> graph resolves. It does <strong>not</strong> prove the widget renders correctly in a browser — check that manually in a browser (URL printed by <code>pnpm dev</code>) after <code>pnpm dev</code>.</p>
 <h2 id="en-installation">Installation<a class="ancre" href="#en-installation"><span class="visuellement-cache">Link to section « Installation »</span><span aria-hidden="true">#</span></a></h2>
-<p><strong>Live demo</strong>: <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe" rel="noopener">https://nikorion.github.io/TW-Hover-Tilt/</a> — try the plugin before installing it.</p>
+<p><strong>Live demo</strong>: <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe avec-fin" rel="noopener"><span class="mot-fin">https://nikorion.github.io/TW-Hover-Tilt/</span></a> — try the plugin before installing it.</p>
 <p><strong>From the nikorion plugin library</strong> (TiddlyWiki then offers each new version as an update):</p>
 <ol>
-<li>On <a href="https://nikorion.github.io/TW-Plugin-Library/" class="externe" rel="noopener">nikorion.github.io/TW-Plugin-Library</a>, drag the <strong>nikorion plugin library</strong> button onto your wiki (once per wiki).</li>
+<li>On <a href="https://nikorion.github.io/TW-Plugin-Library/" class="externe avec-fin" rel="noopener"><span class="mot-fin">nikorion.github.io/TW-Plugin-Library</span></a>, drag the <strong>nikorion plugin library</strong> button onto your wiki (once per wiki).</li>
 <li>Open <em>Control Panel → Plugins → Get more plugins → Open plugin library</em>, choose the nikorion tab and install <strong>Hover Tilt</strong>.</li>
 </ol>
 <p><strong>By hand</strong>: download <a href="https://nikorion.github.io/TW-Hover-Tilt/TW-Hover-Tilt-Plugin.json" class="externe" rel="noopener"><code>TW-Hover-Tilt-Plugin.json</code></a> and drag it onto your wiki.</p>
@@ -540,18 +977,20 @@ pnpm build        <span class="hljs-comment"># dist/TW-Hover-Tilt-Plugin.json + 
 </article>
 </main>
 </div>
-<footer class="pied">
+<footer class="pied" aria-label="English">
 <div class="grille">
-<p>Page generated from <code>README.md</code> · <time datetime="2026-10-19">October 19, 2026</time> · <a href="#en-contenu">Back to top</a></p>
+<p>Page generated from <code>README.md</code> · <time datetime="2026-10-11">October 11, 2026</time> · <a href="#en-contenu">Back to top</a></p>
+<ul class="normes" aria-label="Standards and conventions followed"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA: no violation detected by axe-core (automated check, not exhaustive)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">Valid HTML: html-validate, recommended rules, 0 errors</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Offline, no trackers: system fonts, no external script or stylesheet</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Full keyboard support: skip link, contents (Alt+S, arrows), every control reachable</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Reduced motion honoured: animations off when the system asks for it</span></li></ul>
 </div>
 </footer></div>
-<div class="lang-page" lang="fr" data-lang="fr" data-titre="TW-Hover-Tilt" data-description="Un widget TiddlyWiki qui enveloppe le Web Component de hover-tilt pour appliquer un effet 3D d&#39;inclinaison/reflet au pointeur sur n&#39;importe quel contenu." hidden><header class="entete">
+<div class="lang-page" lang="fr" data-lang="fr" data-titre="TW-Hover-Tilt" data-description="Un widget TiddlyWiki qui enveloppe le Web Component de hover-tilt pour appliquer un effet 3D d'inclinaison/reflet au pointeur sur n'importe quel contenu." data-evitement="Aller au contenu" data-sommaire="Sommaire" data-copie-ok="Code copié dans le presse-papiers" data-copie-echec="Copie impossible : le code est sélectionné, utilisez Ctrl+C" hidden><header class="entete" aria-label="Français">
 <div class="aurore" aria-hidden="true"><span></span><span></span><span></span></div>
 <div class="grille">
 <div class="entete-texte">
+<nav class="langues" aria-label="Langue"><ul><li><button type="button" data-lang="en" lang="en" aria-pressed="false">English</button></li><li><button type="button" data-lang="fr" lang="fr" aria-pressed="true">Français</button></li></ul></nav>
 <h1>TW-Hover-Tilt</h1>
 <div class="chapo">
-<p>Un widget TiddlyWiki qui enveloppe le Web Component de <a href="https://hover-tilt.simey.me" class="externe" rel="noopener">hover-tilt</a> pour appliquer un effet 3D d&#39;inclinaison/reflet au pointeur sur n&#39;importe quel contenu.</p>
+<p>Un widget TiddlyWiki qui enveloppe le Web Component de <a href="https://hover-tilt.simey.me" class="externe avec-fin" rel="noopener"><span class="mot-fin">hover-tilt</span></a> pour appliquer un effet 3D d'inclinaison/reflet au pointeur sur n'importe quel contenu.</p>
 </div>
 <p class="badges"><img src="https://img.shields.io/badge/status-experimental-orange" alt="Status" loading="lazy" decoding="async"></p>
 </div>
@@ -560,92 +999,237 @@ pnpm build        <span class="hljs-comment"># dist/TW-Hover-Tilt-Plugin.json + 
 <div class="grille corps">
 <nav class="sommaire" aria-labelledby="fr-sommaire-titre">
 <h2 id="fr-sommaire-titre">Sommaire</h2>
-<ol><li><a href="#fr-ce-que-cest">Ce que c&#39;est</a></li><li><a href="#fr-prérequis">Prérequis</a></li><li><a href="#fr-développer">Développer</a></li><li><a href="#fr-mettre-à-jour-hover-tilt">Mettre à jour hover-tilt</a></li><li><a href="#fr-tester">Tester</a></li><li><a href="#fr-installation">Installation</a></li><li><a href="#fr-licence">Licence</a></li></ol>
+<ol><li><a href="#fr-ce-que-cest">Ce que c'est</a></li><li><a href="#fr-prérequis">Prérequis</a></li><li><a href="#fr-développer">Développer</a></li><li><a href="#fr-mettre-à-jour-hover-tilt">Mettre à jour hover-tilt</a></li><li><a href="#fr-tester">Tester</a></li><li><a href="#fr-installation">Installation</a></li><li><a href="#fr-licence">Licence</a></li></ol>
 </nav>
-<main id="fr-contenu" tabindex="-1">
+<main id="fr-contenu" tabindex="-1" aria-label="Français" hidden>
 <article class="prose">
-<h2 id="fr-ce-que-cest">Ce que c&#39;est<a class="ancre" href="#fr-ce-que-cest"><span class="visuellement-cache">Lien vers la section « Ce que c&#39;est »</span><span aria-hidden="true">#</span></a></h2>
-<p>TiddlyWiki ne comprend ni npm ni les modules ES : il évalue les tiddlers JS dans une sandbox <code>function(module, exports, require)</code>, qui échoue sur <code>import</code>/<code>export</code>. hover-tilt (lui-même écrit en Svelte 5) fournit son propre Web Component prébuilt — un <code>&lt;hover-tilt&gt;</code> autonome, sans dépendance, qui s&#39;enregistre lui-même. Ce plugin vendore ce fichier tel quel (<code>src/hover-tilt/modules/hover-tilt.min.js</code> : en-tête TW ajouté, son unique instruction ESM <code>export</code> retirée, minifié avec terser), et un widget TiddlyWiki classique le charge via <code>require()</code> comme n&#39;importe quel autre module, puis pilote directement l&#39;élément <code>&lt;hover-tilt&gt;</code> obtenu.</p>
+<h2 id="fr-ce-que-cest">Ce que c'est<a class="ancre" href="#fr-ce-que-cest"><span class="visuellement-cache">Lien vers la section « Ce que c'est »</span><span aria-hidden="true">#</span></a></h2>
+<p>TiddlyWiki ne comprend ni npm ni les modules ES : il évalue les tiddlers JS dans une sandbox <code>function(module, exports, require)</code>, qui échoue sur <code>import</code>/<code>export</code>. hover-tilt (lui-même écrit en Svelte 5) fournit son propre Web Component prébuilt — un <code>&lt;hover-tilt&gt;</code> autonome, sans dépendance, qui s'enregistre lui-même. Ce plugin vendore ce fichier tel quel (<code>src/hover-tilt/modules/hover-tilt.min.js</code> : en-tête TW ajouté, son unique instruction ESM <code>export</code> retirée, minifié avec terser), et un widget TiddlyWiki classique le charge via <code>require()</code> comme n'importe quel autre module, puis pilote directement l'élément <code>&lt;hover-tilt&gt;</code> obtenu.</p>
 <p>Il fournit un widget :</p>
 <ul>
-<li><code>&lt;$HoverTilt&gt;</code> — habille tout contenu écrit dans son propre corps avec l&#39;effet 3D d&#39;inclinaison/reflet de hover-tilt, en exposant (presque) toute la surface de props de hover-tilt comme attributs</li>
+<li><code>&lt;$HoverTilt&gt;</code> — habille tout contenu écrit dans son propre corps avec l'effet 3D d'inclinaison/reflet de hover-tilt, en exposant (presque) toute la surface de props de hover-tilt comme attributs</li>
 <li>une internationalisation à la fois côté JS (<code>modules/lang.js</code>) et côté wikitext (<code>language/lingo.tid</code>), avec <code>en-GB</code> et <code>fr-FR</code> fournis</li>
-<li>un playground interactif pour régler tous les attributs à la fois, dans le wiki de dev (<code>wiki/tiddlers/Playground.tid</code>) et la <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe" rel="noopener">démo en ligne</a> — non livré avec le plugin</li>
+<li>un playground interactif pour régler tous les attributs à la fois, dans le wiki de dev (<code>wiki/tiddlers/Playground.tid</code>) et la <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe avec-fin" rel="noopener">démo en <span class="mot-fin">ligne</span></a> — non livré avec le plugin</li>
 </ul>
-<p>Jusqu&#39;à la v0.1.0 ce plugin compilait son propre wrapper Svelte via Vite ; depuis la v0.2.0 il pilote le Web Component prébuilt de hover-tilt et ne compile plus rien lui-même (voir l&#39;onglet history du plugin pour le journal des versions).</p>
+<p>Jusqu'à la v0.1.0 ce plugin compilait son propre wrapper Svelte via Vite ; depuis la v0.2.0 il pilote le Web Component prébuilt de hover-tilt et ne compile plus rien lui-même (voir l'onglet history du plugin pour le journal des versions).</p>
 <h2 id="fr-prérequis">Prérequis<a class="ancre" href="#fr-prérequis"><span class="visuellement-cache">Lien vers la section « Prérequis »</span><span aria-hidden="true">#</span></a></h2>
 <ul>
-<li><a href="https://nodejs.org/" class="externe" rel="noopener">Node.js</a> et <a href="https://pnpm.io/" class="externe" rel="noopener">pnpm</a> (<code>pnpm@11.9.0</code> figé dans <code>package.json</code>)</li>
-<li>Cloner <a href="https://github.com/nikorion/tw-dev" class="externe" rel="noopener">tw-dev</a> à côté de ce dépôt : <code>pnpm dev</code> l&#39;exécute, et il relie lui-même les plugins nikorion que charge le wiki de dev — depuis les clones placés à côté de celui-ci (<code>../TW-Math</code>…), pour que vos modifications y soient prises en direct, sinon depuis une copie en lecture seule qu&#39;il récupère sur GitHub. Ni lien symbolique, ni <code>TIDDLYWIKI_PLUGIN_PATH</code>, ni droits administrateur. Seul <code>pnpm build</code> a encore besoin de <code>TIDDLYWIKI_PLUGIN_PATH</code> : le faire pointer sur <code>../tw-dev/.state/TW-Hover-Tilt/plugins</code>, créé par <code>pnpm dev</code>.</li>
+<li><a href="https://nodejs.org/" class="externe avec-fin" rel="noopener"><span class="mot-fin">Node.js</span></a> et <a href="https://pnpm.io/" class="externe avec-fin" rel="noopener"><span class="mot-fin">pnpm</span></a> (<code>pnpm@11.9.0</code> figé dans <code>package.json</code>)</li>
+<li>Cloner <a href="https://github.com/nikorion/tw-dev" class="externe avec-fin" rel="noopener"><span class="icone-mot"><svg class="icone-marque" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg> <span class="mot-fin">tw-dev</span></span></a> à côté de ce dépôt : <code>pnpm dev</code> l'exécute, et il relie lui-même les plugins nikorion que charge le wiki de dev — depuis les clones placés à côté de celui-ci (<code>../TW-Math</code>…), pour que vos modifications y soient prises en direct, sinon depuis une copie en lecture seule qu'il récupère sur GitHub. Ni lien symbolique, ni <code>TIDDLYWIKI_PLUGIN_PATH</code>, ni droits administrateur. Seul <code>pnpm build</code> a encore besoin de <code>TIDDLYWIKI_PLUGIN_PATH</code> : le faire pointer sur <code>../tw-dev/.state/TW-Hover-Tilt/plugins</code>, créé par <code>pnpm dev</code>.</li>
 </ul>
 <h2 id="fr-développer">Développer<a class="ancre" href="#fr-développer"><span class="visuellement-cache">Lien vers la section « Développer »</span><span aria-hidden="true">#</span></a></h2>
 <div class="code" role="group" aria-labelledby="fr-code-1-l">
-<div class="code-tete"><span class="code-langue" id="fr-code-1-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="fr-code-1-l">Copier</button></div>
-<pre tabindex="0"><code class="hljs language-bash">pnpm install</code></pre>
+<div class="code-tete"><span class="code-gauche" id="fr-code-1-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Bash</span></span><button type="button" class="copier" id="fr-code-1-b" data-copier="" hidden aria-labelledby="fr-code-1-b code-1-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code class="hljs language-bash"><span class="hljs-commande">pnpm</span> install</code></pre>
 </div>
 <p>Tester dans TiddlyWiki, avec reconstruction automatique et rechargement du navigateur à chaque changement sous <code>src/hover-tilt/</code> :</p>
 <div class="code" role="group" aria-labelledby="fr-code-2-l">
-<div class="code-tete"><span class="code-langue" id="fr-code-2-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="fr-code-2-l">Copier</button></div>
-<pre tabindex="0"><code class="hljs language-bash">pnpm dev</code></pre>
+<div class="code-tete"><span class="code-gauche" id="fr-code-2-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Bash</span></span><button type="button" class="copier" id="fr-code-2-b" data-copier="" hidden aria-labelledby="fr-code-2-b code-2-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code class="hljs language-bash"><span class="hljs-commande">pnpm</span> dev</code></pre>
 </div>
-<p><code>pnpm dev</code> affiche l&#39;URL à ouvrir (port libre aléatoire, réutilisé au lancement suivant). Il exécute le serveur de dev partagé <code>../tw-dev</code> (cloné à côté de ce dépôt) : un changement de module JS ou de <code>plugin.info</code> redémarre TiddlyWiki, tout autre fichier (<code>.tid</code>, <code>.multids</code>, <code>.css</code>…) est poussé à chaud via SSE, et le navigateur se recharge après un redémarrage.</p>
+<p><code>pnpm dev</code> affiche l'URL à ouvrir (port libre aléatoire, réutilisé au lancement suivant). Il exécute le serveur de dev partagé <code>../tw-dev</code> (cloné à côté de ce dépôt) : un changement de module JS ou de <code>plugin.info</code> redémarre TiddlyWiki, tout autre fichier (<code>.tid</code>, <code>.multids</code>, <code>.css</code>…) est poussé à chaud via SSE, et le navigateur se recharge après un redémarrage.</p>
 <h2 id="fr-mettre-à-jour-hover-tilt">Mettre à jour hover-tilt<a class="ancre" href="#fr-mettre-à-jour-hover-tilt"><span class="visuellement-cache">Lien vers la section « Mettre à jour hover-tilt »</span><span aria-hidden="true">#</span></a></h2>
-<p><code>src/hover-tilt/modules/hover-tilt.min.js</code> est un fichier vendoré, committé — il n&#39;est <strong>pas</strong> régénéré automatiquement par <code>pnpm dev</code> ni <code>pnpm build</code>. Pour récupérer une nouvelle version de hover-tilt :</p>
+<p><code>src/hover-tilt/modules/hover-tilt.min.js</code> est un fichier vendoré, committé — il n'est <strong>pas</strong> régénéré automatiquement par <code>pnpm dev</code> ni <code>pnpm build</code>. Pour récupérer une nouvelle version de hover-tilt :</p>
 <div class="code" role="group" aria-labelledby="fr-code-3-l">
-<div class="code-tete"><span class="code-langue" id="fr-code-3-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="fr-code-3-l">Copier</button></div>
-<pre tabindex="0"><code class="hljs language-bash">pnpm update:hover-tilt</code></pre>
+<div class="code-tete"><span class="code-gauche" id="fr-code-3-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Bash</span></span><button type="button" class="copier" id="fr-code-3-b" data-copier="" hidden aria-labelledby="fr-code-3-b code-3-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code class="hljs language-bash"><span class="hljs-commande">pnpm</span> update:hover-tilt</code></pre>
 </div>
 <p>Cette commande enchaîne trois étapes : <code>pnpm update hover-tilt</code> (met à jour la dépendance npm), <code>pnpm vendor:hover-tilt</code> (lit <code>node_modules/hover-tilt/dist/hover-tilt.js</code>, retire son unique instruction ESM <code>export</code>, le minifie avec terser, et écrit le résultat dans <code>modules/hover-tilt.min.js</code> avec un en-tête TW/licence tout neuf — <code>@date</code> y désigne la date de vendoring, pas une date de release hover-tilt), puis <code>pnpm build</code> pour confirmer que le plugin se charge toujours correctement.</p>
 <h2 id="fr-tester">Tester<a class="ancre" href="#fr-tester"><span class="visuellement-cache">Lien vers la section « Tester »</span><span aria-hidden="true">#</span></a></h2>
-<p>Il n&#39;y a pas de suite de tests automatisés. « Tester » signifie ici :</p>
+<p>Il n'y a pas de suite de tests automatisés. « Tester » signifie ici :</p>
 <div class="code" role="group" aria-labelledby="fr-code-4-l">
-<div class="code-tete"><span class="code-langue" id="fr-code-4-l">Shell</span><button type="button" class="copier" data-copier hidden aria-describedby="fr-code-4-l">Copier</button></div>
-<pre tabindex="0"><code class="hljs language-bash">pnpm lint         <span class="hljs-comment"># ESLint sur les modules côté TiddlyWiki (hover-tilt.min.js exclu, car vendoré)</span>
-pnpm build        <span class="hljs-comment"># dist/TW-Hover-Tilt-Plugin.json + docs/ (wiki de démo, publié par la CI)</span></code></pre>
+<div class="code-tete"><span class="code-gauche" id="fr-code-4-l"><span class="code-langue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"></path></svg>Bash</span></span><button type="button" class="copier" id="fr-code-4-b" data-copier="" hidden aria-labelledby="fr-code-4-b code-4-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span class="copier-texte">Copier</span></button></div>
+<pre tabindex="0"><code class="hljs language-bash"><span class="hljs-commande">pnpm</span> lint         <span class="hljs-comment"># ESLint sur les modules côté TiddlyWiki (hover-tilt.min.js exclu, car vendoré)</span>
+<span class="hljs-commande">pnpm</span> build        <span class="hljs-comment"># dist/TW-Hover-Tilt-Plugin.json + docs/ (wiki de démo, publié par la CI)</span></code></pre>
 </div>
-<p>Un <code>pnpm build</code> qui passe est un signal fort : ça prouve que chaque fichier <code>.tid</code>/<code>.info</code> se parse et que le graphe de <code>require()</code> de chaque module se résout. Ça ne prouve <strong>pas</strong> que le widget s&#39;affiche correctement dans un navigateur — à vérifier manuellement dans un navigateur (URL affichée par <code>pnpm dev</code>) après <code>pnpm dev</code>.</p>
+<p>Un <code>pnpm build</code> qui passe est un signal fort : ça prouve que chaque fichier <code>.tid</code>/<code>.info</code> se parse et que le graphe de <code>require()</code> de chaque module se résout. Ça ne prouve <strong>pas</strong> que le widget s'affiche correctement dans un navigateur — à vérifier manuellement dans un navigateur (URL affichée par <code>pnpm dev</code>) après <code>pnpm dev</code>.</p>
 <h2 id="fr-installation">Installation<a class="ancre" href="#fr-installation"><span class="visuellement-cache">Lien vers la section « Installation »</span><span aria-hidden="true">#</span></a></h2>
-<p><strong>Démo en ligne</strong> : <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe" rel="noopener">https://nikorion.github.io/TW-Hover-Tilt/</a> — pour essayer le plugin avant de l&#39;installer.</p>
+<p><strong>Démo en ligne</strong> : <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe avec-fin" rel="noopener"><span class="mot-fin">https://nikorion.github.io/TW-Hover-Tilt/</span></a> — pour essayer le plugin avant de l'installer.</p>
 <p><strong>Depuis la bibliothèque de plugins nikorion</strong> (TiddlyWiki propose ensuite chaque nouvelle version en mise à jour) :</p>
 <ol>
-<li>Sur <a href="https://nikorion.github.io/TW-Plugin-Library/" class="externe" rel="noopener">nikorion.github.io/TW-Plugin-Library</a>, glisser le bouton <strong>Bibliothèque de plugins nikorion</strong> sur votre wiki (une fois par wiki).</li>
-<li>Ouvrir <em>Panneau de configuration → Plugins → Obtenir d&#39;autres plugins → Ouvrir la bibliothèque de plugins</em>, choisir l&#39;onglet nikorion et installer <strong>Hover Tilt</strong>.</li>
+<li>Sur <a href="https://nikorion.github.io/TW-Plugin-Library/" class="externe avec-fin" rel="noopener"><span class="mot-fin">nikorion.github.io/TW-Plugin-Library</span></a>, glisser le bouton <strong>Bibliothèque de plugins nikorion</strong> sur votre wiki (une fois par wiki).</li>
+<li>Ouvrir <em>Panneau de configuration → Plugins → Obtenir d'autres plugins → Ouvrir la bibliothèque de plugins</em>, choisir l'onglet nikorion et installer <strong>Hover Tilt</strong>.</li>
 </ol>
 <p><strong>À la main</strong> : télécharger <a href="https://nikorion.github.io/TW-Hover-Tilt/TW-Hover-Tilt-Plugin.json" class="externe" rel="noopener"><code>TW-Hover-Tilt-Plugin.json</code></a> et le glisser-déposer sur votre wiki.</p>
 <p>Nécessite TiddlyWiki ≥ 5.3.8.</p>
 <h2 id="fr-licence">Licence<a class="ancre" href="#fr-licence"><span class="visuellement-cache">Lien vers la section « Licence »</span><span aria-hidden="true">#</span></a></h2>
-<p>MIT — voir <code>src/hover-tilt/licence.tid</code>. Inclut hover-tilt (MPL-2.0) et le runtime Svelte qu&#39;il embarque (MIT).</p>
+<p>MIT — voir <code>src/hover-tilt/licence.tid</code>. Inclut hover-tilt (MPL-2.0) et le runtime Svelte qu'il embarque (MIT).</p>
 </article>
 </main>
 </div>
-<footer class="pied">
+<footer class="pied" aria-label="Français">
 <div class="grille">
-<p>Page générée depuis <code>README.fr.md</code> · <time datetime="2026-10-19">19 octobre 2026</time> · <a href="#fr-contenu">Haut de page</a></p>
+<p>Page générée depuis <code>README.fr.md</code> · <time datetime="2026-10-11">11 octobre 2026</time> · <a href="#fr-contenu">Haut de page</a></p>
+<ul class="normes" aria-label="Normes et conventions respectées"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA : aucune violation détectée par axe-core (contrôle automatique, non exhaustif)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">HTML valide : html-validate, règles recommandées, 0 erreur</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Hors ligne, sans traceur : polices système, aucun script ni style externe</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Clavier complet : lien d’évitement, sommaire (Alt+S, flèches), tous les contrôles atteignables</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Mouvement réduit respecté : animations coupées si le système le demande</span></li></ul>
 </div>
 </footer></div>
 <p class="visuellement-cache" role="status" id="annonce"></p>
-<script type="module" data-copie-ok="Code copied to clipboard" data-copie-echec="Copy failed: the code is selected, press Ctrl+C">
+<script type="module" data-copie-ok="Code copied to clipboard" data-copie-echec="Copy failed: the code is selected, press Ctrl+C" data-sommaire="Contents">
 // Amélioration progressive : la page reste complète sans JavaScript.
 const reglages = document.querySelector('script[data-copie-ok]').dataset;
+// Textes d'interface dans la langue d'un élément : sur une page qui fusionne plusieurs langues, chaque
+// bloc .lang-page porte les siens ; sinon, ceux de la page (attributs data- du <script>).
+const textes = (el) => el.closest('.lang-page')?.dataset ?? reglages;
 const annonce = document.getElementById('annonce');
 const dire = (texte) => { annonce.textContent = ''; requestAnimationFrame(() => { annonce.textContent = texte; }); };
 
 // Boutons « Copier » des blocs de code
 for (const bouton of document.querySelectorAll('[data-copier]')) {
-  const libelle = bouton.textContent;
+  const texte = bouton.querySelector('.copier-texte');
+  const libelle = texte.textContent;
   bouton.hidden = false;
   bouton.addEventListener('click', async () => {
-    const code = bouton.closest('.code').querySelector('code');
+    const bloc = bouton.closest('.code');
+    const code = bloc.querySelector('.onglet-panneau:not([hidden]) code') ?? bloc.querySelector('code');
     try {
       await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ''));
       bouton.dataset.etat = 'ok';
-      bouton.textContent = '✓';
-      dire(reglages.copieOk);
+      texte.textContent = '✓';
+      dire(textes(bouton).copieOk);
     } catch {
       getSelection().selectAllChildren(code);
-      dire(reglages.copieEchec);
+      dire(textes(bouton).copieEchec);
     }
-    setTimeout(() => { bouton.textContent = libelle; delete bouton.dataset.etat; }, 1800);
+    setTimeout(() => { texte.textContent = libelle; delete bouton.dataset.etat; }, 1800);
+  });
+}
+
+// Sommaire : panneau superposé repliable (en dessous de 85rem ; au-dessus, posé dans la marge
+// gauche en continu par le CSS seul, ce bloc ne fait alors plus qu'ouvrir/fermer un attribut inerte).
+// Page qui fusionne plusieurs langues : un sommaire par bloc de langue, donc un bouton par bloc, posé
+// en tête du bloc (masqué avec lui) ; les raccourcis clavier n'agissent que sur la langue affichée.
+for (const sommaire of document.querySelectorAll('.sommaire')) {
+  const bloc = sommaire.closest('.lang-page');
+  const affiche = () => !bloc?.hidden;
+  sommaire.id ||= bloc ? `${bloc.dataset.lang}-sommaire-panneau` : 'sommaire-panneau';
+  document.documentElement.dataset.sommaireJs = '';
+
+  const bouton = document.createElement('button');
+  bouton.type = 'button';
+  bouton.className = 'sommaire-bouton';
+  bouton.setAttribute('aria-expanded', 'false');
+  bouton.setAttribute('aria-controls', sommaire.id);
+  bouton.setAttribute('aria-keyshortcuts', 'Alt+S');
+  // Sur Mac, la touche Alt s'appelle Option (⌥).
+  const touches = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌥ S' : 'Alt+S';
+  bouton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h11"/></svg><span>${textes(sommaire).sommaire}</span><kbd aria-hidden="true">${touches}</kbd>`;
+  sommaire.querySelector('h2')?.insertAdjacentHTML('beforeend', ` <kbd aria-hidden="true">${touches}</kbd>`);
+  // Après le lien d'évitement, qui doit rester le premier élément atteint par Tab (page fusionnée : en
+  // tête du bloc de langue, qui suit ce lien).
+  const evitement = document.querySelector('.evitement');
+  if (bloc) bloc.prepend(bouton);
+  else if (evitement) evitement.after(bouton);
+  else document.body.prepend(bouton);
+
+  const rideau = document.createElement('div');
+  rideau.className = 'sommaire-rideau';
+  sommaire.insertAdjacentElement('afterend', rideau);
+
+  // Panneau ouvert : tout le reste de la page (hors panneau, bouton, rideau, annonces) devient inert, comme
+  // derrière une fenêtre de dialogue : ni clavier ni lecteur d'écran n'en sortent.
+  let inertes = [];
+  const rendreInerte = () => {
+    for (let n = sommaire; n && n !== document.body; n = n.parentElement) {
+      for (const frere of n.parentElement.children) {
+        if (frere === n || frere === bouton || frere === rideau || frere.matches('script, #annonce') || frere.inert) continue;
+        frere.inert = true; inertes.push(frere);
+      }
+    }
+  };
+  const fermer = () => {
+    if (!sommaire.hasAttribute('data-ouvert')) return;
+    for (const n of inertes) n.inert = false;
+    inertes = [];
+    sommaire.removeAttribute('data-ouvert');
+    bouton.setAttribute('aria-expanded', 'false');
+    // Rend le focus au bouton seulement s'il était dans le panneau (sinon il resterait coincé dans un
+    // panneau caché).
+    if (sommaire.contains(document.activeElement)) bouton.focus();
+  };
+  const ouvrir = () => {
+    sommaire.setAttribute('data-ouvert', '');
+    bouton.setAttribute('aria-expanded', 'true');
+    rendreInerte();
+    sommaire.querySelector('a')?.focus();
+  };
+  bouton.addEventListener('click', () => (sommaire.hasAttribute('data-ouvert') ? fermer() : ouvrir()));
+  // Raccourci Alt+S (WCAG 2.1.4 : une lettre seule gênerait la dictée vocale, qui tape des lettres).
+  // Sur Mac, Option+S produit « ß » : la touche physique (KeyS) est acceptée quand e.key n'est pas une
+  // lettre simple. Ctrl exclu, car AltGr = Ctrl+Alt sous Windows. Ouvre le sommaire et y place le
+  // focus ; le referme si déjà ouvert (bouton visible, < 85rem), sinon (panneau fixe en marge) place
+  // simplement le focus sur la section en cours.
+  document.addEventListener('keydown', (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const k = e.key?.toLowerCase();
+    if (k !== 's' && !(e.code === 'KeyS' && !/^[a-z]$/.test(k ?? ''))) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]') || !affiche()) return;
+    e.preventDefault();
+    if (bouton.getClientRects().length > 0) {
+      if (sommaire.hasAttribute('data-ouvert')) fermer();
+      else ouvrir();
+    } else {
+      (sommaire.querySelector('a[aria-current]') ?? sommaire.querySelector('a'))?.focus();
+    }
+  });
+  rideau.addEventListener('click', fermer);
+  sommaire.addEventListener('click', (e) => { if (e.target.closest('a')) fermer(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !sommaire.hasAttribute('data-ouvert')) return;
+    fermer();
+  });
+  // Confort : flèches Haut/Bas (et Début/Fin) parcourent les liens d'un même niveau, en plus de Tab.
+  // Entrée sur un lien le suit toujours. Pour un élément à sous-éléments : Droite déplie son groupe et
+  // entre dans le premier sous-élément ; Gauche, depuis un sous-élément, replie le groupe et remonte au
+  // parent. Bas sur un élément dont le groupe est déjà déplié entre dedans ; Bas depuis le dernier
+  // sous-élément passe au suivant du niveau supérieur, Haut depuis le premier remonte au parent, et Haut
+  // sur l'élément qui suit un groupe déplié arrive sur son dernier sous-élément. Simple raccourci : aucun rôle ARIA ajouté.
+  sommaire.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const actif = document.activeElement;
+    if (!actif?.matches?.('a') || !sommaire.contains(actif)) return;
+    const lienDe = (li) => li?.querySelector(':scope > a');
+    const li = actif.closest('li');
+    const groupe = li.querySelector(':scope > details');
+    const groupeParent = li.parentElement.closest('details');
+
+    if (e.key === 'ArrowRight' && groupe) {
+      e.preventDefault();
+      groupe.open = true;
+      groupe.querySelector('a')?.focus();
+      return;
+    }
+    if (e.key === 'ArrowLeft' && groupeParent) {
+      e.preventDefault();
+      groupeParent.open = false;
+      lienDe(groupeParent.closest('li')).focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+
+    const fratrie = [...li.parentElement.children].map(lienDe).filter((a) => a?.offsetParent !== null);
+    const i = fratrie.indexOf(actif);
+    let cible;
+    if (e.key === 'Home') cible = fratrie[0];
+    else if (e.key === 'End') cible = fratrie.at(-1);
+    else if (e.key === 'ArrowDown') {
+      // Groupe déjà déplié : Bas entre directement dans ses sous-éléments.
+      if (groupe?.open) cible = groupe.querySelector('a');
+      else {
+        cible = fratrie[i + 1];
+        if (!cible && groupeParent) cible = lienDe(groupeParent.closest('li').nextElementSibling);
+      }
+    } else {
+      cible = fratrie[i - 1];
+      if (!cible && groupeParent) cible = lienDe(groupeParent.closest('li'));
+      // Symétrique : en remontant sur un élément dont le groupe est déplié, on arrive sur son dernier sous-élément.
+      else if (cible) {
+        const precedent = cible.closest('li').querySelector(':scope > details[open]');
+        if (precedent) cible = [...precedent.querySelectorAll('a')].at(-1);
+      }
+    }
+    if (!cible) return;
+    e.preventDefault();
+    cible.focus();
   });
 }
 
@@ -662,45 +1246,201 @@ if (liens.size && 'IntersectionObserver' in window) {
     const lien = liens.get(id);
     if (!lien) return;
     lien.setAttribute('aria-current', 'location');
+    const groupe = lien.closest('details');
     const sommaire = lien.closest('.sommaire');
+    // Replie tout accordéon resté ouvert d'une section précédente : l'exclusivité native de
+    // <details name=…> ne joue que si un AUTRE groupe du même nom s'ouvre ; elle ne se déclenche
+    // pas quand la section active n'a elle-même aucun groupe (lien de h2 hors accordéon).
+    for (const autre of sommaire.querySelectorAll('details[open]')) {
+      if (autre !== groupe) autre.open = false;
+    }
+    if (groupe && !groupe.open) groupe.open = true;
     if (sommaire.scrollHeight > sommaire.clientHeight) lien.scrollIntoView({ block: 'nearest' });
+  };
+  // Page fusionnée : seuls comptent les titres de la langue affichée ; changer de langue recalcule
+  // aussitôt la section en cours (sinon le sommaire de la nouvelle langue n'en marque aucune avant
+  // le prochain défilement).
+  const recalculer = () => {
+    const affiches = titres.filter((h) => !h.closest('.lang-page[hidden]'));
+    const premier = affiches.find((h) => visibles.has(h));
+    if (premier) return activer(premier.id);
+    const dessus = affiches.filter((h) => h.getBoundingClientRect().top < 0).at(-1);
+    activer(dessus?.id ?? affiches[0]?.id);
   };
   const observateur = new IntersectionObserver((entrees) => {
     for (const e of entrees) e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target);
-    const premier = titres.find((h) => visibles.has(h));
-    if (premier) return activer(premier.id);
-    const dessus = titres.filter((h) => h.getBoundingClientRect().top < 0).at(-1);
-    activer(dessus?.id ?? titres[0]?.id);
+    recalculer();
   }, { rootMargin: '0px 0px -65% 0px' });
   titres.forEach((h) => observateur.observe(h));
+  const bascule = new MutationObserver(recalculer);
+  for (const bloc of document.querySelectorAll('.lang-page')) bascule.observe(bloc, { attributeFilter: ['hidden'] });
+}
+
+// Infobulles des normes (pied de page) : Échap les masque (WCAG 1.4.13, « dismissible »), jusqu'au
+// moment où le pointeur entre dans un autre élément que celui survolé, ou au prochain changement de focus.
+// Un simple mouvement sur le même mot ne la fait pas revenir (sinon Échap ne servait à rien à la souris).
+{
+  const racine = document.documentElement;
+  let survole = null;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    racine.dataset.sansInfobulle = '';
+    survole = [...document.querySelectorAll(':hover')].at(-1) ?? null;
+  });
+  const reafficher = () => { racine.removeAttribute('data-sans-infobulle'); survole = null; };
+  document.addEventListener('pointerover', (e) => { if (!survole || !survole.contains(e.target)) reafficher(); });
+  document.addEventListener('focusin', reafficher);
+}
+
+// Infobulles des termes du glossaire : positionnées en fixe sous (ou au-dessus du) mot, bornées à
+// l'écran ; visibles au survol et au focus du lien, masquées par Échap (voir plus haut). Sans JS,
+// le lien vers le glossaire reste le seul accès, ce qui suffit.
+{
+  const bulles = [...document.querySelectorAll('.gloss-bulle')];
+  // Marge de page (variable CSS --marge, peut être une expression) mesurée via un padding.
+  const marges = () => {
+    const sonde = document.createElement('div');
+    // Propriété par propriété, pas cssText : compatible avec une CSP stricte (style-src sans unsafe-inline).
+    sonde.style.position = 'absolute';
+    sonde.style.visibility = 'hidden';
+    sonde.style.setProperty('padding-inline-end', 'var(--marge, 1rem)');
+    document.body.append(sonde);
+    const droite = parseFloat(getComputedStyle(sonde).paddingRight) || 16;
+    sonde.remove();
+    return { droite };
+  };
+  const cacher = () => { for (const b of bulles) { b.style.visibility = ''; } };
+  window.addEventListener('scroll', cacher, { passive: true });
+  for (const mot of document.querySelectorAll('.gloss-mot')) {
+    const bulle = mot.querySelector('.gloss-bulle');
+    const placer = () => requestAnimationFrame(() => {
+      const r = mot.querySelector('a').getClientRects()[0];
+      if (!r) return;
+      // Largeur : au plus 34 rem (lisibilité, ~80 caractères), et jamais au-delà de la marge droite de la
+      // page ; si le mot est trop près de cette marge, la bulle recule vers la gauche (pas moins de 16 rem).
+      // L'écart avec le mot est comblé par un pont invisible (::before, CSS) : survolable, WCAG 1.4.13.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      bulle.style.inlineSize = '';
+      bulle.style.maxInlineSize = `${Math.min(34 * rem, innerWidth - 16)}px`;
+      const marge = 8, droite = innerWidth - marges().droite, mini = Math.min(16 * rem, droite - marge);
+      const gauche = Math.max(marge, Math.min(r.left, droite - Math.min(bulle.offsetWidth, mini)));
+      bulle.style.left = `${gauche}px`;
+      bulle.style.maxInlineSize = `${Math.min(34 * rem, droite - gauche)}px`;
+      // Resserre la boîte sur sa ligne la plus longue (le CSS ne sait pas le faire après un retour à la
+      // ligne) : étendue du texte mesurée avec les rectangles de ses lignes, hors zoom d'animation en cours.
+      const plage = document.createRange();
+      plage.selectNodeContents(bulle);
+      const rects = [...plage.getClientRects()].filter((c) => c.width > 0);
+      if (rects.length) {
+        const zoom = bulle.getBoundingClientRect().width / bulle.offsetWidth || 1;
+        const etendue = (Math.max(...rects.map((c) => c.right)) - Math.min(...rects.map((c) => c.left))) / zoom;
+        const st = getComputedStyle(bulle);
+        const cadre = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight) + parseFloat(st.borderLeftWidth) + parseFloat(st.borderRightWidth);
+        bulle.style.inlineSize = `${Math.ceil(etendue + cadre) + 1}px`;
+      }
+      const haut = bulle.offsetHeight, ecart = 1.5 * rem; // = hauteur du pont invisible (CSS)
+      const dessous = r.bottom + ecart + haut + marge <= innerHeight;
+      bulle.dataset.cote = dessous ? 'bas' : 'haut';
+      bulle.style.top = `${dessous ? r.bottom + ecart : r.top - ecart - haut}px`;
+      bulle.style.visibility = 'visible';
+    });
+    mot.addEventListener('mouseenter', placer);
+    mot.addEventListener('focusin', placer);
+    mot.addEventListener('mouseleave', () => { bulle.style.visibility = ''; });
+    mot.addEventListener('focusout', () => { bulle.style.visibility = ''; });
+  }
+}
+
+// Onglets des blocs de code (WAI-ARIA tabs : flèches gauche/droite, Début/Fin, onglet actif seul dans l'ordre
+// de tabulation, activation au focus). Choisir un système change tous les blocs qui ont le même onglet ; le langage de l'onglet actif s'affiche à droite des onglets.
+{
+  const groupes = [...document.querySelectorAll('.code-onglets')];
+  if (groupes.length) document.documentElement.dataset.ongletsJs = '';
+  const choisir = (groupe, onglet) => {
+    for (const t of groupe.querySelectorAll('[role="tab"]')) {
+      const actif = t === onglet;
+      t.setAttribute('aria-selected', String(actif));
+      t.tabIndex = actif ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !actif;
+    }
+    for (const m of groupe.querySelectorAll('[data-pour]')) m.hidden = m.dataset.pour !== onglet.id;
+    const copier = groupe.querySelector('[data-copier]');
+    if (copier) copier.setAttribute('aria-labelledby', `${copier.id} ${onglet.id}`);
+  };
+  const synchroniser = (onglet) => {
+    for (const g of groupes) {
+      const pareil = g.querySelector(`[role="tab"][data-onglet="${CSS.escape(onglet.dataset.onglet)}"]`);
+      if (pareil) choisir(g, pareil);
+    }
+  };
+  for (const g of groupes) {
+    const liste = g.querySelector('[role="tablist"]');
+    liste.hidden = false;
+    for (const t of liste.querySelectorAll('[role="tab"]')) {
+      t.hidden = false;
+      const panneau = document.getElementById(t.getAttribute('aria-controls'));
+      panneau.setAttribute('role', 'tabpanel');
+      panneau.setAttribute('aria-labelledby', t.id);
+    }
+    choisir(g, g.querySelector('[role="tab"][aria-selected="true"]'));
+    liste.addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t) synchroniser(t); });
+    liste.addEventListener('keydown', (e) => {
+      const onglets = [...liste.querySelectorAll('[role="tab"]')];
+      const i = onglets.indexOf(document.activeElement);
+      if (i < 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const cible = { ArrowRight: onglets[(i + 1) % onglets.length], ArrowLeft: onglets[(i - 1 + onglets.length) % onglets.length], Home: onglets[0], End: onglets.at(-1) }[e.key];
+      if (!cible) return;
+      e.preventDefault();
+      cible.focus();
+      synchroniser(cible);
+    });
+  }
+}
+
+// Lien d'évitement : main reçoit le focus sans contour ; le premier titre affiche un liseré cyan une
+// seconde (CSS [data-arrivee]) pour montrer où la lecture reprend.
+{
+  for (const lien of document.querySelectorAll('.evitement')) {
+    lien.addEventListener('click', () => {
+      const cible = document.querySelector(lien.getAttribute('href'));
+      const titre = cible?.querySelector('.prose :is(h2, h3, h4)');
+      if (!titre) return;
+      titre.dataset.arrivee = '';
+      setTimeout(() => delete titre.dataset.arrivee, 1000);
+    });
+  }
 }
 
 
-// Bascule de langue (pages fusionnées dans un seul fichier) : repli complet sans JS via le
-// <style> posé dans <noscript> (voir <head>), qui neutralise les [hidden] des .lang-page.
+// Bascule de langue (pages fusionnées dans un seul fichier). Chaque bloc a ses boutons dans son
+// en-tête ; le bouton cliqué disparaît avec son bloc, le focus passe donc au bouton enfoncé du bloc
+// affiché (qui annonce la langue). Sans JS, le <style> posé dans <noscript> (voir <head>) affiche
+// toutes les langues à la suite (hidden des .lang-page et de leur <main> neutralisés) et masque les
+// boutons, inutiles.
 {
-  const nav = document.querySelector('.langues');
-  const boutons = nav ? [...nav.querySelectorAll('button[data-lang]')] : [];
   const blocs = [...document.querySelectorAll('.lang-page')];
+  const boutons = [...document.querySelectorAll('.lang-page .langues button[data-lang]')];
   if (boutons.length && blocs.length) {
-    const basculer = (langue, { annoncer = true } = {}) => {
-      const bouton = boutons.find((b) => b.dataset.lang === langue);
+    const basculer = (langue, { focaliser = false } = {}) => {
       const bloc = blocs.find((b) => b.dataset.lang === langue);
-      if (!bouton || !bloc) return;
-      for (const b of blocs) b.hidden = b !== bloc;
-      for (const b of boutons) b.setAttribute('aria-pressed', String(b === bouton));
+      if (!bloc) return;
+      for (const b of blocs) b.hidden = b.querySelector('main').hidden = b !== bloc;
       document.documentElement.lang = langue;
       document.title = bloc.dataset.titre;
       document.querySelector('meta[name="description"]')?.setAttribute('content', bloc.dataset.description || '');
-      document.querySelector('.evitement')?.setAttribute('href', '#' + langue + '-contenu');
-      if (annoncer) dire(bouton.textContent);
+      const evitement = document.querySelector('.evitement');
+      if (evitement) {
+        evitement.setAttribute('href', '#' + langue + '-contenu');
+        evitement.textContent = bloc.dataset.evitement;
+      }
+      if (focaliser) bloc.querySelector('.langues button[aria-pressed="true"]')?.focus();
     };
-    for (const bouton of boutons) bouton.addEventListener('click', () => basculer(bouton.dataset.lang));
+    for (const bouton of boutons) bouton.addEventListener('click', () => basculer(bouton.dataset.lang, { focaliser: true }));
     const disponibles = blocs.map((b) => b.dataset.lang);
     const preferee = (navigator.languages ?? [navigator.language])
       .map((l) => l.slice(0, 2).toLowerCase())
       .find((l) => disponibles.includes(l));
-    if (preferee) basculer(preferee, { annoncer: false });
+    if (preferee) basculer(preferee);
   }
 }</script>
 </body>
