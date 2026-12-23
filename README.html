@@ -54,7 +54,7 @@
   --police-code: "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
 
   --mesure: 33.3em; /* en em : suit la taille du texte ; <= 80 caractères sur les lignes les plus denses (WCAG 1.4.8 AAA, mesuré) */
-  --mesure-large: 54em; /* tableaux et blocs de code : plus large que le texte courant (ne s'applique qu'à eux, jamais au texte) */
+  --mesure-large: 54em; /* plafond de la liste « Sources » seulement : tableaux et code vont jusqu'à la marge droite de la page */
   --sommaire-largeur: 18rem; /* même largeur masquable (panneau superposé) ou non (posé en marge) */
   --rayon: 0.75rem;
   --rayon-petit: 0.4rem;
@@ -976,7 +976,7 @@
 <ul>
 <li><code>&lt;$HoverTilt&gt;</code> — wraps whatever content is written in its own body with hover-tilt's 3D tilt/glare effect, exposing (almost) hover-tilt's entire prop surface as attributes</li>
 <li>i18n on both the JS side (<code>modules/lang.js</code>) and the wikitext side (<code>language/lingo.tid</code>), with <code>en-GB</code> and <code>fr-FR</code> bundled</li>
-<li>an interactive playground tuning every attribute at once, in the dev wiki (<code>wiki/tiddlers/Playground.tid</code>) and the <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe avec-fin" rel="noopener">online <span class="mot-fin">demo</span></a> — not shipped with the plugin</li>
+<li>an interactive page, Demo, tuning every attribute at once, in the dev wiki (<code>wiki/tiddlers/Demo.tid</code>) and the <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe avec-fin" rel="noopener">online <span class="mot-fin">demo</span></a> — not shipped with the plugin</li>
 </ul>
 <p>Up to v0.1.0 this plugin compiled its own Svelte wrapper through Vite; since v0.2.0 it drives hover-tilt's prebuilt Web Component instead and compiles nothing itself (see the plugin's history tab for the changelog).</p>
 <h2 id="en-requirements">Requirements<a class="ancre" href="#en-requirements"><span class="visuellement-cache">Link to section « Requirements »</span><span aria-hidden="true">#</span></a></h2>
@@ -1026,7 +1026,7 @@
 </div>
 <footer class="pied" aria-label="English">
 <div class="grille">
-<p>Page generated from <code>README.md</code> · <time datetime="2026-10-11">October 11, 2026</time> · <a href="#en-contenu">Back to top</a></p>
+<p>Page generated from <code>README.md</code> · <time datetime="2026-12-23">December 23, 2026</time> · <a href="#en-contenu">Back to top</a></p>
 <ul class="normes" aria-label="Standards and conventions followed"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA: no violation detected by axe-core (automated check, not exhaustive)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">Valid HTML: html-validate, recommended rules, 0 errors</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Offline, no trackers: system fonts, no external script or stylesheet</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Full keyboard support: skip link, contents (Alt+S, arrows), every control reachable</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Reduced motion honoured: animations off when the system asks for it</span></li></ul>
 </div>
 </footer></div>
@@ -1056,7 +1056,7 @@
 <ul>
 <li><code>&lt;$HoverTilt&gt;</code> — habille tout contenu écrit dans son propre corps avec l'effet 3D d'inclinaison/reflet de hover-tilt, en exposant (presque) toute la surface de props de hover-tilt comme attributs</li>
 <li>une internationalisation à la fois côté JS (<code>modules/lang.js</code>) et côté wikitext (<code>language/lingo.tid</code>), avec <code>en-GB</code> et <code>fr-FR</code> fournis</li>
-<li>un playground interactif pour régler tous les attributs à la fois, dans le wiki de dev (<code>wiki/tiddlers/Playground.tid</code>) et la <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe avec-fin" rel="noopener">démo en <span class="mot-fin">ligne</span></a> — non livré avec le plugin</li>
+<li>une page interactive, Demo, pour régler tous les attributs à la fois, dans le wiki de dev (<code>wiki/tiddlers/Demo.tid</code>) et la <a href="https://nikorion.github.io/TW-Hover-Tilt/" class="externe avec-fin" rel="noopener">démo en <span class="mot-fin">ligne</span></a> — non livré avec le plugin</li>
 </ul>
 <p>Jusqu'à la v0.1.0 ce plugin compilait son propre wrapper Svelte via Vite ; depuis la v0.2.0 il pilote le Web Component prébuilt de hover-tilt et ne compile plus rien lui-même (voir l'onglet history du plugin pour le journal des versions).</p>
 <h2 id="fr-prérequis">Prérequis<a class="ancre" href="#fr-prérequis"><span class="visuellement-cache">Lien vers la section « Prérequis »</span><span aria-hidden="true">#</span></a></h2>
@@ -1106,7 +1106,7 @@
 </div>
 <footer class="pied" aria-label="Français">
 <div class="grille">
-<p>Page générée depuis <code>README.fr.md</code> · <time datetime="2026-10-11">11 octobre 2026</time> · <a href="#fr-contenu">Haut de page</a></p>
+<p>Page générée depuis <code>README.fr.md</code> · <time datetime="2026-12-23">23 décembre 2026</time> · <a href="#fr-contenu">Haut de page</a></p>
 <ul class="normes" aria-label="Normes et conventions respectées"><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.8 1.8 0 1 0 0-.01M5 8.5l7 1.5 7-1.5M12 10v4.5M9 20l3-5.5 3 5.5"></path></svg><span class="norme-libelle">WCAG 2.2 AA : aucune violation détectée par axe-core (contrôle automatique, non exhaustif)</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span class="norme-libelle">HTML valide : html-validate, règles recommandées, 0 erreur</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.6M22 8.8a15 15 0 0 0-8-3.7M5 12.9a10 10 0 0 1 3.5-2M19 12.9a10 10 0 0 0-3.5-2M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg><span class="norme-libelle">Hors ligne, sans traceur : polices système, aucun script ni style externe</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path></svg><span class="norme-libelle">Clavier complet : lien d’évitement, sommaire (Alt+S, flèches), tous les contrôles atteignables</span></li><li class="norme" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6"></path></svg><span class="norme-libelle">Mouvement réduit respecté : animations coupées si le système le demande</span></li></ul>
 </div>
 </footer></div>

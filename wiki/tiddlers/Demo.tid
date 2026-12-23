@@ -2,25 +2,25 @@ created: 20261010181909292
 creator: nikorion
 modified: 20261010181909292
 modifier: nikorion
-title: Playground
+title: Demo
 type: text/vnd.tiddlywiki
 
 <!--
-Interactive playground: every control is backed by a
-$:/state/plugins/nikorion/hover-tilt/playground/<attr> state tiddler, read
+Interactive demo: every control is backed by a
+$:/state/plugins/nikorion/hover-tilt/demo/<attr> state tiddler, read
 back directly by the <$HoverTilt> preview below, so it updates live. An empty
 state (control untouched / reset) yields an empty attribute, which the widget
 treats as unset — falling back to the global setting, then hover-tilt's own
 default. Strings: the page's own via dev-lingo (dev-wiki i18n,
-wiki/tiddlers/language/<lang>/playground.multids); the attribute labels and the
+wiki/tiddlers/language/<lang>/demo.multids); the attribute labels and the
 reset tooltip are the plugin's (hover-tilt-lingo), shipped for its settings tab.
 NOTE: procedures do NOT substitute $param$ (that is \define-only);
 parameters are forwarded to nested procedures by reference: <<nested attr=<<attr>> >>.
 -->
 
 \procedure resetBtn(attr)
-<$button tooltip=<<hover-tilt-lingo-text Buttons/Reset>> class="tc-btn-invisible" disabled={{{ [[$:/state/plugins/nikorion/hover-tilt/playground/]addsuffix<attr>!is[tiddler]then[yes]else[no]] }}}>
-<$action-deletetiddler $tiddler={{{ [[$:/state/plugins/nikorion/hover-tilt/playground/]addsuffix<attr>] }}}/>{{$:/core/images/refresh-button}}
+<$button tooltip=<<hover-tilt-lingo-text Buttons/Reset>> class="tc-btn-invisible" disabled={{{ [[$:/state/plugins/nikorion/hover-tilt/demo/]addsuffix<attr>!is[tiddler]then[yes]else[no]] }}}>
+<$action-deletetiddler $tiddler={{{ [[$:/state/plugins/nikorion/hover-tilt/demo/]addsuffix<attr>] }}}/>{{$:/core/images/refresh-button}}
 </$button>
 \end
 
@@ -33,19 +33,19 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 </$list>
 </td>
 <td>
-<$range tiddler={{{ [[$:/state/plugins/nikorion/hover-tilt/playground/]addsuffix<attr>] }}} field="text" min=<<min>> max=<<max>> increment=<<increment>> default=<<default>>/>
-<span class="nk-value"><$text text={{{ [[$:/state/plugins/nikorion/hover-tilt/playground/]addsuffix<attr>get[text]else<default>] }}}/></span>
+<$range tiddler={{{ [[$:/state/plugins/nikorion/hover-tilt/demo/]addsuffix<attr>] }}} field="text" min=<<min>> max=<<max>> increment=<<increment>> default=<<default>>/>
+<span class="nk-value"><$text text={{{ [[$:/state/plugins/nikorion/hover-tilt/demo/]addsuffix<attr>get[text]else<default>] }}}/></span>
 </td>
 <td><<resetBtn attr=<<attr>> >></td>
 </tr>
 \end
 
 <style>
-.nk-playground table { width: 100%; }
-.nk-playground th, .nk-playground td { padding: 4px 10px; vertical-align: middle; border-left: 0; border-right: 0; }
-.nk-playground td:first-child { width: 9em; }
-.nk-playground td:nth-child(2) { width: auto; }
-.nk-playground input[type="range"] { width: 70%; vertical-align: middle; }
+.nk-demo table { width: 100%; }
+.nk-demo th, .nk-demo td { padding: 4px 10px; vertical-align: middle; border-left: 0; border-right: 0; }
+.nk-demo td:first-child { width: 9em; }
+.nk-demo td:nth-child(2) { width: auto; }
+.nk-demo input[type="range"] { width: 70%; vertical-align: middle; }
 .nk-attr-code { font-family: monospace; font-size: 0.8em; opacity: 0.6; margin-top: 2px; }
 .nk-value { display: inline-block; min-width: 3.5em; text-align: right; font-family: monospace; opacity: 0.8; }
 .nk-preview { display: grid; place-items: center; padding: 40px; border-radius: 8px; margin: 12px 0 24px 0; }
@@ -54,47 +54,47 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 .nk-demo-img { width: 180px; height: auto; display: block; border-radius: inherit; }
 </style>
 
-! `$HoverTilt` <<dev-lingo-text "Playground/Heading">>
+! `$HoverTilt` <<dev-lingo-text "Demo/Heading">>
 
-<<dev-lingo "Playground/Intro/State">>
+<<dev-lingo "Demo/Intro/State">>
 
-<<dev-lingo "Playground/Intro/Body">>
+<<dev-lingo "Demo/Intro/Body">>
 
-!! <<dev-lingo-text "Playground/Section/Preview">>
+!! <<dev-lingo-text "Demo/Section/Preview">>
 
 <div class="nk-preview">
 
 <$HoverTilt
- tiltFactor={{$:/state/plugins/nikorion/hover-tilt/playground/tiltFactor}}
- tiltFactorY={{$:/state/plugins/nikorion/hover-tilt/playground/tiltFactorY}}
- scaleFactor={{$:/state/plugins/nikorion/hover-tilt/playground/scaleFactor}}
- stiffness={{$:/state/plugins/nikorion/hover-tilt/playground/stiffness}}
- damping={{$:/state/plugins/nikorion/hover-tilt/playground/damping}}
- tiltStiffness={{$:/state/plugins/nikorion/hover-tilt/playground/tiltStiffness}}
- tiltDamping={{$:/state/plugins/nikorion/hover-tilt/playground/tiltDamping}}
- enterDelay={{$:/state/plugins/nikorion/hover-tilt/playground/enterDelay}}
- exitDelay={{$:/state/plugins/nikorion/hover-tilt/playground/exitDelay}}
- shadow={{$:/state/plugins/nikorion/hover-tilt/playground/shadow}}
- shadowBlur={{$:/state/plugins/nikorion/hover-tilt/playground/shadowBlur}}
- blendMode={{$:/state/plugins/nikorion/hover-tilt/playground/blendMode}}
- glareIntensity={{$:/state/plugins/nikorion/hover-tilt/playground/glareIntensity}}
- glareHue={{$:/state/plugins/nikorion/hover-tilt/playground/glareHue}}
+ tiltFactor={{$:/state/plugins/nikorion/hover-tilt/demo/tiltFactor}}
+ tiltFactorY={{$:/state/plugins/nikorion/hover-tilt/demo/tiltFactorY}}
+ scaleFactor={{$:/state/plugins/nikorion/hover-tilt/demo/scaleFactor}}
+ stiffness={{$:/state/plugins/nikorion/hover-tilt/demo/stiffness}}
+ damping={{$:/state/plugins/nikorion/hover-tilt/demo/damping}}
+ tiltStiffness={{$:/state/plugins/nikorion/hover-tilt/demo/tiltStiffness}}
+ tiltDamping={{$:/state/plugins/nikorion/hover-tilt/demo/tiltDamping}}
+ enterDelay={{$:/state/plugins/nikorion/hover-tilt/demo/enterDelay}}
+ exitDelay={{$:/state/plugins/nikorion/hover-tilt/demo/exitDelay}}
+ shadow={{$:/state/plugins/nikorion/hover-tilt/demo/shadow}}
+ shadowBlur={{$:/state/plugins/nikorion/hover-tilt/demo/shadowBlur}}
+ blendMode={{$:/state/plugins/nikorion/hover-tilt/demo/blendMode}}
+ glareIntensity={{$:/state/plugins/nikorion/hover-tilt/demo/glareIntensity}}
+ glareHue={{$:/state/plugins/nikorion/hover-tilt/demo/glareHue}}
 >
 
 <div class="nk-demo-card">
-<p class="nk-demo-card-title"><<dev-lingo-text "Playground/DemoCard">></p>
+<p class="nk-demo-card-title"><<dev-lingo-text "Demo/DemoCard">></p>
 </div>
 
 </$HoverTilt>
 
 </div>
 
-!! <<dev-lingo-text "Playground/Section/Controls">>
+!! <<dev-lingo-text "Demo/Section/Controls">>
 
-<div class="nk-playground">
+<div class="nk-demo">
 
 <table>
-<tr><th><<dev-lingo-text "Playground/Col/Attribute">></th><th><<dev-lingo-text "Playground/Col/Value">></th><th></th></tr>
+<tr><th><<dev-lingo-text "Demo/Col/Attribute">></th><th><<dev-lingo-text "Demo/Col/Value">></th><th></th></tr>
 
 <<rangeRow "tiltFactor" "0" "3" "0.1" "1.2">>
 <<rangeRow "tiltFactorY" "0" "3" "0.1" "1.2">>
@@ -109,8 +109,8 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 <tr>
 <td>`shadow`</td>
 <td>
-<$radio tiddler="$:/state/plugins/nikorion/hover-tilt/playground/shadow" field="text" value="yes" default="yes">&nbsp;yes</$radio>
-<$radio tiddler="$:/state/plugins/nikorion/hover-tilt/playground/shadow" field="text" value="no">&nbsp;no</$radio>
+<$radio tiddler="$:/state/plugins/nikorion/hover-tilt/demo/shadow" field="text" value="yes" default="yes">&nbsp;yes</$radio>
+<$radio tiddler="$:/state/plugins/nikorion/hover-tilt/demo/shadow" field="text" value="no">&nbsp;no</$radio>
 </td>
 <td><<resetBtn "shadow">></td>
 </tr>
@@ -120,7 +120,7 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 <tr>
 <td>`blendMode`</td>
 <td>
-<$select tiddler="$:/state/plugins/nikorion/hover-tilt/playground/blendMode" field="text" default="overlay">
+<$select tiddler="$:/state/plugins/nikorion/hover-tilt/demo/blendMode" field="text" default="overlay">
 <option value="normal">normal</option>
 <option value="overlay">overlay</option>
 <option value="screen">screen</option>
@@ -149,20 +149,20 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 
 </div>
 
-!! <<dev-lingo-text "Playground/Section/ImageExample">>
+!! <<dev-lingo-text "Demo/Section/ImageExample">>
 
-<<dev-lingo "Playground/Intro/Image">>
+<<dev-lingo "Demo/Intro/Image">>
 
 <div class="nk-preview">
 
 <$HoverTilt shadow="yes" borderRadius="4.55% / 3.5%">
-<img class="nk-demo-img" src="https://hover-tilt.simey.me/pokemon/sv3-5_en_035_std.webp" alt=<<dev-lingo-text "Playground/ImageAlt">> loading="lazy"/>
+<img class="nk-demo-img" src="https://hover-tilt.simey.me/pokemon/sv3-5_en_035_std.webp" alt=<<dev-lingo-text "Demo/ImageAlt">> loading="lazy"/>
 </$HoverTilt>
 
 </div>
 
-<<dev-lingo "Playground/Intro/ImageRadius">>
+<<dev-lingo "Demo/Intro/ImageRadius">>
 
-<<dev-lingo "Playground/Intro/ImageRadius/Example">>
+<<dev-lingo "Demo/Intro/ImageRadius/Example">>
 
-<<dev-lingo "Playground/Intro/ImageRadius/Inherit">>
+<<dev-lingo "Demo/Intro/ImageRadius/Inherit">>

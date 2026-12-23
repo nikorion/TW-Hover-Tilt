@@ -9,7 +9,7 @@ type: text/vnd.tiddlywiki
 Global-defaults tab for <$HoverTilt>. Each control edits
 $:/config/nikorion/hover-tilt/<attr>; the reset button deletes that
 real tiddler so the shipped shadow default (default-config.multids) shows
-through again. Labels (Attribute/*) are shared with the dev wiki's Playground.
+through again. Labels (Attribute/*) are shared with the dev wiki's Demo.
 NOTE: these are \procedure definitions — $param$ textual substitution only
 happens in \define macros, never in procedures — so forwarding a parameter to
 a nested procedure must receive the parameter by reference —

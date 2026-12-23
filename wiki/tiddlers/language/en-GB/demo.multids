@@ -1,7 +1,7 @@
-title: $:/nikorion/language/en-GB/Playground/
+title: $:/nikorion/language/en-GB/Demo/
 
-Heading: playground
-Intro/State: Every control below is backed by a `$:/state/plugins/nikorion/hover-tilt/playground/<attr>` tiddler. The preview reads the same tiddlers directly, so it updates live as you drag/type/click — no page reload needed.
+Heading: demo
+Intro/State: Every control below is backed by a `$:/state/plugins/nikorion/hover-tilt/demo/<attr>` tiddler. The preview reads the same tiddlers directly, so it updates live as you drag/type/click — no page reload needed.
 Intro/Body: `<$HoverTilt>` applies the tilt effect to whatever is written in its own body — the card below is ordinary wikitext, not a widget attribute.
 Section/Preview: Preview
 Section/Controls: Controls
