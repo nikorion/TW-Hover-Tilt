@@ -56,6 +56,8 @@ pnpm lint         # ESLint on the TiddlyWiki-side modules (hover-tilt.min.js exc
 pnpm build        # dist/TW-Hover-Tilt-Plugin.json + docs/ (demo wiki, published by CI)
 ```
 
+The dev wiki takes the Folio theme from the local sources of [TW-Themes](https://github.com/nikorion/TW-Themes). The demo does not hold it: it loads the published theme when it opens (`demo/online-theme.tid`), and opens with Vanilla if it cannot.
+
 A green `pnpm build` is a strong signal: it proves every `.tid`/`.info` file parses and every module's `require()` graph resolves. It does **not** prove the widget renders correctly in a browser — check that manually in a browser (URL printed by `pnpm dev`) after `pnpm dev`.
 
 ## Installation
