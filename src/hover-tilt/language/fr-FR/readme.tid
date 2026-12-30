@@ -28,26 +28,26 @@ Chaque attribut ci-dessous est un passe-plat direct vers [[hover-tilt|https://ho
 Chaque valeur est résolue en trois niveaux : l’attribut du widget, puis le tiddler de réglage global `$:/config/nikorion/hover-tilt/<attr>` (édité via l’onglet //Hover Tilt// du [[Panneau de configuration|$:/ControlPanel]]), puis le défaut interne de hover-tilt. La colonne //Défaut// ci-dessous est le réglage livré par le plugin ; omettre un attribut pour en hériter.
 
 |!Attribut |!Valeurs |!Défaut |!Description |
-| `tiltFactor`<br>//Facteur d’inclinaison// |nombre |`1.2` |Multiplicateur d’intensité de l’inclinaison |
-| `tiltFactorY`<br>//Facteur d’inclinaison (axe Y)// |nombre |identique à `tiltFactor` |Facteur d’inclinaison distinct pour l’axe Y |
-| `scaleFactor`<br>//Facteur d’échelle// |nombre |`1` |Agrandissement à l’état actif |
-| `stiffness`<br>//Rigidité// |nombre |`0.066` |Rigidité du ressort (échelle/opacité) — plus élevé = plus vif. Le défaut reprend le ressort d’interaction souple des cartes holo Pokémon, pas celui (plus vif) de hover-tilt, `0.2` |
-| `damping`<br>//Amortissement// |nombre |`0.25` |Amortissement du ressort (échelle/opacité) — plus élevé = moins rebondissant. Le défaut reprend celui des cartes holo Pokémon, pas celui de hover-tilt, `0.8` |
-| `tiltStiffness`<br>//Rigidité (inclinaison)// |nombre |= `stiffness` |Rigidité d’un ressort d’inclinaison //distinct// — omettre pour réutiliser le ressort d’échelle |
-| `tiltDamping`<br>//Amortissement (inclinaison)// |nombre |= `damping` |Amortissement du ressort d’inclinaison distinct — omettre pour réutiliser le ressort d’échelle |
-| `enterDelay`<br>//Délai d’entrée// |nombre (ms) |`0` |Délai avant activation à l’entrée du pointeur |
-| `exitDelay`<br>//Délai de sortie// |nombre (ms) |`200` |Délai avant désactivation à la sortie du pointeur |
-| `shadow`<br>//Ombre// |`yes` · `no` |`yes` |Ombre portée qui suit l’inclinaison |
-| `shadowBlur`<br>//Flou de l’ombre// |nombre |`12` |Rayon de flou de l’ombre |
-| `blendMode`<br>//Mode de fusion// |mode de fusion CSS |`overlay` |`mix-blend-mode` de la couche de reflet |
-| `glareIntensity`<br>//Intensité du reflet// |nombre |`1` |Multiplicateur d’opacité du reflet |
-| `glareHue`<br>//Teinte du reflet// |nombre (0-360) |`270` |Teinte de la couleur du reflet |
-| `glareMask`<br>//Masque du reflet// |valeur CSS `mask-image` |— |Masque la couche de reflet selon une forme |
-| `glareMaskMode`<br>//Mode du masque de reflet// |valeur CSS `mask-mode` |celui de hover-tilt |`match-source` · `luminance` · `alpha` · `none` |
-| `glareMaskComposite`<br>//Composition du masque de reflet// |valeur CSS `mask-composite` |celui de hover-tilt |`add` · `subtract` · `exclude` · `intersect` |
-| `borderRadius`<br>//Rayon des coins// |longueur CSS |`12px` |Rayon des coins de base de l’hôte (les couches reflet/ombre en héritent) |
-| `class`<br>//Classe(s)// |chaîne |— |Classe(s) CSS supplémentaire(s) sur le conteneur de hover-tilt |
-| `style`<br>//Style inline// |chaîne |— |Style inline supplémentaire sur le conteneur de hover-tilt, ajouté après la base requise par le widget `display: inline-block; border-radius: <borderRadius>;` |
+|`tiltFactor`<br>//Facteur d’inclinaison// |nombre |`1.2` |Multiplicateur d’intensité de l’inclinaison |
+|`tiltFactorY`<br>//Facteur d’inclinaison (axe Y)// |nombre |identique à `tiltFactor` |Facteur d’inclinaison distinct pour l’axe Y |
+|`scaleFactor`<br>//Facteur d’échelle// |nombre |`1` |Agrandissement à l’état actif |
+|`stiffness`<br>//Rigidité// |nombre |`0.066` |Rigidité du ressort (échelle/opacité) — plus élevé = plus vif. Le défaut reprend le ressort d’interaction souple des cartes holo Pokémon, pas celui (plus vif) de hover-tilt, `0.2` |
+|`damping`<br>//Amortissement// |nombre |`0.25` |Amortissement du ressort (échelle/opacité) — plus élevé = moins rebondissant. Le défaut reprend celui des cartes holo Pokémon, pas celui de hover-tilt, `0.8` |
+|`tiltStiffness`<br>//Rigidité (inclinaison)// |nombre |= `stiffness` |Rigidité d’un ressort d’inclinaison //distinct// — omettre pour réutiliser le ressort d’échelle |
+|`tiltDamping`<br>//Amortissement (inclinaison)// |nombre |= `damping` |Amortissement du ressort d’inclinaison distinct — omettre pour réutiliser le ressort d’échelle |
+|`enterDelay`<br>//Délai d’entrée// |nombre (ms) |`0` |Délai avant activation à l’entrée du pointeur |
+|`exitDelay`<br>//Délai de sortie// |nombre (ms) |`200` |Délai avant désactivation à la sortie du pointeur |
+|`shadow`<br>//Ombre// |`yes` · `no` |`yes` |Ombre portée qui suit l’inclinaison |
+|`shadowBlur`<br>//Flou de l’ombre// |nombre |`12` |Rayon de flou de l’ombre |
+|`blendMode`<br>//Mode de fusion// |mode de fusion CSS |`overlay` |`mix-blend-mode` de la couche de reflet |
+|`glareIntensity`<br>//Intensité du reflet// |nombre |`1` |Multiplicateur d’opacité du reflet |
+|`glareHue`<br>//Teinte du reflet// |nombre (0-360) |`270` |Teinte de la couleur du reflet |
+|`glareMask`<br>//Masque du reflet// |valeur CSS `mask-image` |— |Masque la couche de reflet selon une forme |
+|`glareMaskMode`<br>//Mode du masque de reflet// |valeur CSS `mask-mode` |celui de hover-tilt |`match-source` · `luminance` · `alpha` · `none` |
+|`glareMaskComposite`<br>//Composition du masque de reflet// |valeur CSS `mask-composite` |celui de hover-tilt |`add` · `subtract` · `exclude` · `intersect` |
+|`borderRadius`<br>//Rayon des coins// |longueur CSS |`12px` |Rayon des coins de base de l’hôte (les couches reflet/ombre en héritent) |
+|`class`<br>//Classe(s)// |chaîne |— |Classe(s) CSS supplémentaire(s) sur le conteneur de hover-tilt |
+|`style`<br>//Style inline// |chaîne |— |Style inline supplémentaire sur le conteneur de hover-tilt, ajouté après la base requise par le widget `display: inline-block; border-radius: <borderRadius>;` |
 
 !!! Rayon des coins : une seule source de vérité
 

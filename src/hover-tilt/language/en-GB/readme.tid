@@ -28,26 +28,26 @@ Every attribute below is a direct pass-through to [[hover-tilt|https://hover-til
 Each value is resolved in three tiers: the widget attribute, then the global setting tiddler `$:/config/nikorion/hover-tilt/<attr>` (edited via the //Hover Tilt// tab in [[Control Panel|$:/ControlPanel]]), then hover-tilt's own internal default. The //Default// column below is the plugin's shipped setting; leave an attribute out to inherit it.
 
 |!Attribute |!Values |!Default |!Description |
-| `tiltFactor` |number |`1.2` |Tilt intensity multiplier |
-| `tiltFactorY` |number |same as `tiltFactor` |Separate Y-axis tilt factor |
-| `scaleFactor` |number |`1` |Scale-up amount while active |
-| `stiffness` |number |`0.066` |Spring stiffness (scale/opacity) — higher is snappier. Default matches the Pokémon holo cards' soft interaction spring, not hover-tilt's own (snappier) `0.2` |
-| `damping` |number |`0.25` |Spring damping (scale/opacity) — higher is less bouncy. Default matches the Pokémon holo cards, not hover-tilt's own `0.8` |
-| `tiltStiffness` |number |= `stiffness` |Stiffness of a //separate// tilt spring — omit to reuse the scale spring |
-| `tiltDamping` |number |= `damping` |Damping of the separate tilt spring — omit to reuse the scale spring |
-| `enterDelay` |number (ms) |`0` |Delay before activating on pointer enter |
-| `exitDelay` |number (ms) |`200` |Delay before deactivating on pointer leave |
-| `shadow` |`yes` · `no` |`yes` |Drop shadow that follows the tilt |
-| `shadowBlur` |number |`12` |Shadow blur radius |
-| `blendMode` |CSS blend mode |`overlay` |`mix-blend-mode` for the glare layer |
-| `glareIntensity` |number |`1` |Glare opacity multiplier |
-| `glareHue` |number (0-360) |`270` |Glare colour hue |
-| `glareMask` |CSS `mask-image` value |— |Masks the glare layer to a shape |
-| `glareMaskMode` |CSS `mask-mode` value |hover-tilt's own |`match-source` · `luminance` · `alpha` · `none` |
-| `glareMaskComposite` |CSS `mask-composite` value |hover-tilt's own |`add` · `subtract` · `exclude` · `intersect` |
-| `borderRadius` |CSS length |`12px` |Baseline corner radius of the host (glare/shadow layers inherit it) |
-| `class` |string |— |Extra CSS class(es) on hover-tilt's container |
-| `style` |string |— |Extra inline style on hover-tilt's container, appended after the widget's required `display: inline-block; border-radius: <borderRadius>;` baseline |
+|`tiltFactor` |number |`1.2` |Tilt intensity multiplier |
+|`tiltFactorY` |number |same as `tiltFactor` |Separate Y-axis tilt factor |
+|`scaleFactor` |number |`1` |Scale-up amount while active |
+|`stiffness` |number |`0.066` |Spring stiffness (scale/opacity) — higher is snappier. Default matches the Pokémon holo cards' soft interaction spring, not hover-tilt's own (snappier) `0.2` |
+|`damping` |number |`0.25` |Spring damping (scale/opacity) — higher is less bouncy. Default matches the Pokémon holo cards, not hover-tilt's own `0.8` |
+|`tiltStiffness` |number |= `stiffness` |Stiffness of a //separate// tilt spring — omit to reuse the scale spring |
+|`tiltDamping` |number |= `damping` |Damping of the separate tilt spring — omit to reuse the scale spring |
+|`enterDelay` |number (ms) |`0` |Delay before activating on pointer enter |
+|`exitDelay` |number (ms) |`200` |Delay before deactivating on pointer leave |
+|`shadow` |`yes` · `no` |`yes` |Drop shadow that follows the tilt |
+|`shadowBlur` |number |`12` |Shadow blur radius |
+|`blendMode` |CSS blend mode |`overlay` |`mix-blend-mode` for the glare layer |
+|`glareIntensity` |number |`1` |Glare opacity multiplier |
+|`glareHue` |number (0-360) |`270` |Glare colour hue |
+|`glareMask` |CSS `mask-image` value |— |Masks the glare layer to a shape |
+|`glareMaskMode` |CSS `mask-mode` value |hover-tilt's own |`match-source` · `luminance` · `alpha` · `none` |
+|`glareMaskComposite` |CSS `mask-composite` value |hover-tilt's own |`add` · `subtract` · `exclude` · `intersect` |
+|`borderRadius` |CSS length |`12px` |Baseline corner radius of the host (glare/shadow layers inherit it) |
+|`class` |string |— |Extra CSS class(es) on hover-tilt's container |
+|`style` |string |— |Extra inline style on hover-tilt's container, appended after the widget's required `display: inline-block; border-radius: <borderRadius>;` baseline |
 
 !!! Corner radius: a single source of truth
 

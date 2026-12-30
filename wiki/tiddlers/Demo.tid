@@ -94,7 +94,7 @@ parameters are forwarded to nested procedures by reference: <<nested attr=<<attr
 <div class="nk-demo">
 
 <table>
-<tr><th><<dev-lingo-text "Demo/Col/Attribute">></th><th><<dev-lingo-text "Demo/Col/Value">></th><th></th></tr>
+<tr><th align="left"><<dev-lingo-text "Demo/Col/Attribute">></th><th align="left"><<dev-lingo-text "Demo/Col/Value">></th><th></th></tr>
 
 <<rangeRow "tiltFactor" "0" "3" "0.1" "1.2">>
 <<rangeRow "tiltFactorY" "0" "3" "0.1" "1.2">>
