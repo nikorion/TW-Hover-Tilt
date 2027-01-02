@@ -1,0 +1,38 @@
+title: $:/plugins/nikorion/hover-tilt/language/en-GB/effects
+type: text/vnd.tiddlywiki
+
+The holographic Pokémon cards stack several effects. [[Hover Tilt|$:/plugins/nikorion/hover-tilt]] gives three of them by itself: the tilt, the light and the shadow. The others are written in CSS, in a stylesheet of your own. These tables say where to start.
+
+!! Effects
+
+|!Effect |!What you see |!CSS technique |
+|Tilt ✓ |the card leans towards the pointer |the `tiltFactor` and `tiltFactorY` attributes |
+|Light ✓ |a halo that follows the pointer |the `glareHue`, `glareIntensity` and `blendMode` attributes |
+|Shadow ✓ |a shadow that moves with the tilt |the `shadow` and `shadowBlur` attributes |
+|Glitter |small sparkling dots |SVG noise (`feTurbulence`) in `screen` mode, made brighter before `contrast()` |
+|Metal |bands of brushed metal |slanted `repeating-linear-gradient`, in `overlay` mode |
+|Rainbow |shimmering colours, as on a film of oil |rainbow `repeating-linear-gradient`, in `color-dodge` mode |
+|Holographic bars |rainbow stripes and light vertical bars, as in the 1990s |two `repeating-linear-gradient`, in `soft-light`, `screen` or `overlay` mode |
+|Galaxy |a sky full of stars |an image and a diagonal gradient, in `color-dodge` or `color-burn` mode |
+|Crosshatch |a woven or embossed pattern |two `repeating-linear-gradient` with opposite angles, in `exclusion` or `color-dodge` mode |
+|Gold |the warm sheen of the rarest cards |a metal texture and a rainbow, in `color-burn` or `darken` mode |
+|Cut-out |the effect on the picture only, not on the frame |`clip-path: inset(…)` or `polygon(…)` on the layer of the effect |
+
+✓: given by the widget, without any CSS.
+
+!! Blend modes
+
+A blend mode says how the colours of a layer mix with those below it. The `blendMode` attribute takes any of them.
+
+|!Mode |!Effect |!Used for |
+|`screen` |lightens gently, never up to pure white |glitter, holographic bars |
+|`overlay` |darkens the dark areas, lightens the light ones |metal, holographic bars |
+|`soft-light` |the same, more gently |holographic bars |
+|`hard-light` |the same, more harshly |very shiny cards |
+|`color-dodge` |lightens a lot, sometimes up to white |rainbow, galaxy, gold |
+|`color-burn` |darkens a lot |galaxy, gold |
+|`exclusion` |partly inverts the colours |depth, crosshatch |
+|`multiply` |darkens, never lightens |crosshatch |
+|`darken` |keeps the darker of the two colours |gold |
+
+Start with the first four: their result is easy to predict. `color-dodge`, `color-burn` and `exclusion` depend much more on the background, and a plain background makes them look weak.

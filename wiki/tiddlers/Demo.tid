@@ -44,7 +44,7 @@ type: text/vnd.tiddlywiki
 .nk-preview { display: grid; place-items: center; padding: 40px; border-radius: 8px; margin: 12px 0 24px 0; }
 .nk-demo-card { display: grid; place-items: center; width: 220px; height: 300px; border-radius: 12px; background: linear-gradient(135deg, #2b2f38, #1a1c22); user-select: none; }
 .nk-demo-card-title { color: white; font: 600 1.1rem system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); pointer-events: none; -webkit-font-smoothing: antialiased; }
-.nk-demo-img { width: 180px; height: auto; display: block; border-radius: inherit; }
+.tc-tiddler-body .nk-preview img.nk-demo-img { width: 180px; height: auto; display: block; border-radius: 4.55% / 3.5%; }
 </style>
 
 ! `$HoverTilt` <<dev-lingo-text "Demo/Heading">>

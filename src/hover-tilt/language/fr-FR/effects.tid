@@ -1,0 +1,38 @@
+title: $:/plugins/nikorion/hover-tilt/language/fr-FR/effects
+type: text/vnd.tiddlywiki
+
+Les cartes Pokémon holographiques superposent plusieurs effets. [[Hover Tilt|$:/plugins/nikorion/hover-tilt]] en donne trois à lui seul : l’inclinaison, le reflet et l’ombre. Les autres s’écrivent en CSS, dans une feuille de style à vous. Ces tableaux disent par où commencer.
+
+!! Effets
+
+|!Effet |!Ce qu’on voit |!Technique CSS |
+|Inclinaison ✓ |la carte penche vers le pointeur |les attributs `tiltFactor` et `tiltFactorY` |
+|Reflet ✓ |un halo qui suit le pointeur |les attributs `glareHue`, `glareIntensity` et `blendMode` |
+|Ombre ✓ |une ombre qui bouge avec l’inclinaison |les attributs `shadow` et `shadowBlur` |
+|Paillettes |de petits points qui brillent |un bruit SVG (`feTurbulence`) en mode `screen`, éclairci avant `contrast()` |
+|Métal |des bandes de métal brossé |un `repeating-linear-gradient` incliné, en mode `overlay` |
+|Arc-en-ciel |des couleurs changeantes, comme sur un film d’huile |un `repeating-linear-gradient` arc-en-ciel, en mode `color-dodge` |
+|Barres holographiques |des bandes arc-en-ciel et des barres verticales claires, comme dans les années 1990 |deux `repeating-linear-gradient`, en mode `soft-light`, `screen` ou `overlay` |
+|Galaxie |un ciel plein d’étoiles |une image et un dégradé en diagonale, en mode `color-dodge` ou `color-burn` |
+|Croisillons |un motif tissé ou gaufré |deux `repeating-linear-gradient` d’angles opposés, en mode `exclusion` ou `color-dodge` |
+|Or |le reflet chaud des cartes les plus rares |une texture de métal et un arc-en-ciel, en mode `color-burn` ou `darken` |
+|Découpe |l’effet sur l’illustration seule, pas sur le cadre |`clip-path: inset(…)` ou `polygon(…)` sur la couche de l’effet |
+
+✓ : donné par le widget, sans aucun CSS.
+
+!! Modes de fusion
+
+Un mode de fusion dit comment les couleurs d’une couche se mêlent à celles du dessous. L’attribut `blendMode` les accepte tous.
+
+|!Mode |!Effet |!Employé pour |
+|`screen` |éclaircit doucement, jamais jusqu’au blanc pur |paillettes, barres holographiques |
+|`overlay` |assombrit les zones sombres, éclaircit les claires |métal, barres holographiques |
+|`soft-light` |la même chose, plus doucement |barres holographiques |
+|`hard-light` |la même chose, plus durement |cartes très brillantes |
+|`color-dodge` |éclaircit beaucoup, parfois jusqu’au blanc |arc-en-ciel, galaxie, or |
+|`color-burn` |assombrit beaucoup |galaxie, or |
+|`exclusion` |inverse en partie les couleurs |profondeur, croisillons |
+|`multiply` |assombrit, n’éclaircit jamais |croisillons |
+|`darken` |garde la plus sombre des deux couleurs |or |
+
+Commencez par les quatre premiers : leur résultat est facile à prévoir. `color-dodge`, `color-burn` et `exclusion` dépendent bien plus du fond, et un fond uni les fait paraître faibles.
