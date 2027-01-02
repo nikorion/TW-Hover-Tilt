@@ -1,5 +1,6 @@
 title: $:/plugins/nikorion/hover-tilt/language/lingo
 tags: $:/tags/Global
+code-body: yes
 
 <!--
 hover-tilt wikitext i18n. Two separate entry points, on purpose.
