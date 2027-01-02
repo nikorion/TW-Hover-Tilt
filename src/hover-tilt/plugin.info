@@ -9,5 +9,5 @@
     "plugin-type": "plugin",
     "stability": "STABILITY_1_EXPERIMENTAL",
     "type": "application/json",
-    "list": "readme license history"
+    "list": "readme settings license history"
 }
