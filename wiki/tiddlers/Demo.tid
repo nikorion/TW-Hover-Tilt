@@ -1,21 +1,14 @@
 created: 20261010181909292
 creator: nikorion
-modified: 20261010181909292
+modified: 20270102145825576
 modifier: nikorion
 title: Demo
 type: text/vnd.tiddlywiki
 
 <!--
-Interactive demo: every control is backed by a
-$:/state/plugins/nikorion/hover-tilt/demo/<attr> state tiddler, read
-back directly by the <$HoverTilt> preview below, so it updates live. An empty
-state (control untouched / reset) yields an empty attribute, which the widget
-treats as unset — falling back to the global setting, then hover-tilt's own
-default. Strings: the page's own via dev-lingo (dev-wiki i18n,
-wiki/tiddlers/language/<lang>/demo.multids); the attribute labels and the
-reset tooltip are the plugin's (hover-tilt-lingo), shipped for its settings tab.
-NOTE: procedures do NOT substitute $param$ (that is \define-only);
-parameters are forwarded to nested procedures by reference: <<nested attr=<<attr>> >>.
+<<dev-lingo "Demo/Comment/State">>
+<<dev-lingo "Demo/Comment/Strings">>
+<<dev-lingo "Demo/Comment/Parameters">>
 -->
 
 \procedure resetBtn(attr)
